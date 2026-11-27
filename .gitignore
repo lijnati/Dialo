@@ -1,0 +1,11 @@
+.anchor
+target/
+node_modules/
+test-ledger/
+.yarn/
+.env
+.env.*
+!.env.example
+*.keypair.json
+**/*-keypair.json
+.DS_Store
