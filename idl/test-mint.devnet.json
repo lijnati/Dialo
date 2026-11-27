@@ -1,0 +1,6 @@
+{
+  "label": "test USDC (self-made devnet mint, not real USDC)",
+  "cluster": "devnet",
+  "mint": "GmmnYj5rDFbtXd13wTP5kfPXup4x8kqbwPdaf26frm17",
+  "decimals": 6
+}

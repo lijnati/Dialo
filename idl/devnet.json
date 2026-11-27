@@ -1,0 +1,14 @@
+{
+  "cluster": "devnet",
+  "programId": "GzuuxeXZgZ1BQ8nv3JGq6YMv2Mqeav5Zr38MiCTUyHLk",
+  "config": "DEKnydgjeP4RLfrVE1sZS5dKEuVwKeNzvXzGjgCX8ACH",
+  "admin": "E9yzJr6Psg7oYJTy17ciYWMWjD7AixMc4G2BNu3AwnEm",
+  "operator": "2ded7Bxj8rVCGoMQRYVVmEYhjY3JxfDKLYa7xW11upFg",
+  "mint": "GmmnYj5rDFbtXd13wTP5kfPXup4x8kqbwPdaf26frm17",
+  "mintLabel": "test USDC (self-made devnet mint, not real USDC)",
+  "demoVault": "622fK7oHBdNeovNC8VguKgUqhQYVcCDVBXGVXKvqycck",
+  "demoVaultAta": "8kV1xjRMYKbU9A9ruCogmtPMegCcTeV1wn7XZ9UpLNRx",
+  "demoRecipient": "9ZJUGyctG7yuMH13hnErnrhXZGTrB65ubGxEjVRaeFyW",
+  "successfulTransfer": "3VRSi3sYewntn6PKEbF82e6Y2wVuXVjVxSVv5He3GaVTE3aN2UpUhpMvivvkXZijEMzHN71HrWnHe5dug6WiQ5wu",
+  "rejectedTransfer": "26BQMACGFhodcJsAhUNNcPbJrgKFNZzU8ViRUyxJJTeSXhFchuj1Uxq9eU76bpHgDt8Umbkk27DtTiCyCLN1kVm8"
+}
