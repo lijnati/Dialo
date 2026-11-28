@@ -1,0 +1,34 @@
+{
+  "name": "dialo-web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build && vitest run test/scan",
+    "start": "next start",
+    "typecheck": "next typegen && tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run test/unit",
+    "sync-idl": "node -e \"for(const f of ['dialo.json','dialo.ts'])require('fs').copyFileSync('../idl/'+f,'idl/'+f)\""
+  },
+  "dependencies": {
+    "@solana/web3.js": "^1.99.0",
+    "@supabase/supabase-js": "^2.119.2",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@anchor-lang/core": "1.2.2",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5",
+    "vitest": "^2.1.9"
+  },
+  "packageManager": "pnpm@11.13.1"
+}
