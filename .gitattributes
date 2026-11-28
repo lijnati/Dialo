@@ -1,0 +1,6 @@
+# Check out text files with LF on every OS (a Windows clone with core.autocrlf=true got CRLF and failed prettier).
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
+*.so binary
