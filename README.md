@@ -94,32 +94,15 @@ The [live dashboard](https://dialo-web-rho.vercel.app/#live) shows each step a f
 
 ## How it works
 
-```mermaid
-flowchart LR
-  subgraph untrusted["Off chain: can request, cannot loosen limits"]
-    phone["Phone<br/>any handset, keypad PIN"]
-    twilio["Twilio number<br/>(trial account)"]
-    agent["ElevenLabs agent<br/>ASR, LLM, TTS, DTMF<br/>inbound + outbound"]
-    server["Dialo server<br/>Hono on Vercel<br/>tools, PIN check, intents"]
-    db[("Supabase Postgres<br/>phone HMAC, PIN hash,<br/>contacts, intents, feed")]
-    web["Dashboard<br/>Next.js on Vercel<br/>read only"]
-  end
-  subgraph trusted["On chain: enforces the money rules"]
-    program["Dialo Anchor program<br/>Solana devnet<br/>cap, recipient delay, freeze"]
-    vault["Vault PDA +<br/>token account<br/>(test USDC)"]
-  end
-  admin["Admin key<br/>local scripts only<br/>(also upgrade authority)"]
-  phone -->|voice call| twilio --> agent
-  agent -->|"HTTPS tools + secret header<br/>caller_id set by the platform"| server
-  server --> db
-  server -->|"operator-signed tx<br/>(Helius devnet RPC)"| program
-  program --> vault
-  web -->|read| program
-  web -->|"anon read of feed_events"| db
-  admin -.->|"enroll, set-delay, unlock, call-me"| program
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/img/architecture-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/img/architecture.png">
+    <img alt="Architecture: phone, Twilio, ElevenLabs agent, Dialo server and Supabase are off chain and can request but cannot loosen limits; the Dialo Anchor program on Solana devnet holds the vault and enforces cap, recipient delay and freeze; the dashboard reads the chain and the public feed; the admin key is used only by local scripts and is also the upgrade authority." src="docs/img/architecture.png" width="900">
+  </picture>
+</p>
 
-<sub>Static version: [`docs/img/architecture.png`](docs/img/architecture.png). Source: [`docs/architecture.mmd`](docs/architecture.mmd).</sub>
+<sub>Diagram source: <a href="docs/architecture.mmd"><code>docs/architecture.mmd</code></a> (Mermaid).</sub>
 
 | Component | Role | Built with |
 |---|---|---|
