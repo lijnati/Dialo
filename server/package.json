@@ -1,0 +1,35 @@
+{
+  "name": "dialo-server",
+  "private": true,
+  "license": "ISC",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "enroll": "tsx ../scripts/enroll.ts",
+    "golden-path": "tsx ../scripts/golden-path.ts"
+  },
+  "dependencies": {
+    "@anchor-lang/core": "1.2.2",
+    "@hono/node-server": "^1.13.7",
+    "@solana/spl-token": "^0.4.13",
+    "@solana/web3.js": "^1.98.0",
+    "@supabase/supabase-js": "^2.47.0",
+    "hono": "^4.6.14",
+    "libphonenumber-js": "^1.11.17",
+    "pino": "^9.5.0",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "@types/node": "^22.10.2",
+    "eslint": "^9.17.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.18.1",
+    "vitest": "^2.1.8"
+  }
+}
