@@ -175,7 +175,7 @@ Demo scores are low because no video exists yet; they depend entirely on the rec
 
 | Claim | Change | Why |
 |---|---|---|
-| "Open source" in the demo narration | now "The code is MIT licensed" | the repo is private (`gh repo view`: `PRIVATE`; anonymous fetch 404) |
+| "Open source" in the demo narration | now "The code is MIT licensed" | the repo was private at the time (`gh repo view`: `PRIVATE`; anonymous fetch 404). **Update 28 Nov: made public** (`PUBLIC`, anonymous fetch 200) |
 | `confirm_send` "median 2.6 to 2.7 s" | now "2.6 to 3.1 s per run, max 5.4 s across 60 calls" | run A's median was 3.06 s |
 | "Dialo calls you" works | marked untested on a live call everywhere it appears (README table, SUBMISSION long description, DEMO_SCRIPT gate) | Part 0 not run |
 | Statistics on feature phones and the usage gap | not used; only two World Bank Findex 2025 quotes, both on the fetched page | GSMA pages returned 403 to our fetch |

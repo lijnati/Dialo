@@ -156,7 +156,7 @@ all return 200. The page has `og:image`, `twitter:card summary_large_image` and 
 4. Production smoke-tested with curl only. The 1440 and 390 px screenshots, keyboard walk, reduced-motion check and
    console check ran against a local production build. That build used the public devnet RPC, because the
    origin-restricted Helius key refuses `localhost`.
-5. **The GitHub link points at a private repository** until it is made public; judges get a 404. The link hides if
+5. ~~The GitHub link points at a private repository~~ **Update 28 Nov: the repository is now public** (anonymous fetch 200). The link hides if
    `NEXT_PUBLIC_REPO_URL` is unset.
 6. The live dashboard mounts only when scrolled near. Someone who never scrolls to it makes no RPC calls (intended).
 7. The hero call card shows "Your balance is 100 test USDC." as illustrative copy, labeled "Example call. The live data

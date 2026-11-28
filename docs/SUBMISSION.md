@@ -3,8 +3,7 @@
 Everything here is traceable to `docs/M1-REPORT.md` to `docs/M6-REPORT.md` or to code in this repo. Fields that depend
 on the hackathon's rules are marked `[UNKNOWN: ask organizers or read the form]`. Fill them from the live form.
 
-Links below use `https://github.com/lijnati/Dialo/blob/main/...`. **The repository is private as of 28 Nov 2026**;
-make it public (if the rules allow or require it) before judges open these links.
+Links below use `https://github.com/lijnati/Dialo/blob/main/...`. The repository is public (since 28 Nov 2026).
 
 ## Basics
 
