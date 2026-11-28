@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Dialo">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#151C33"/>
+      <stop offset="1" stop-color="#070A14"/>
+    </linearGradient>
+    <linearGradient id="stem" gradientUnits="userSpaceOnUse" x1="0" y1="64" x2="0" y2="200">
+      <stop offset="0" stop-color="#6BF2C4"/>
+      <stop offset="0.3" stop-color="#E9FFF7"/>
+      <stop offset="0.55" stop-color="#F4F6FB"/>
+      <stop offset="1" stop-color="#F4F6FB"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="58" fill="url(#bg)"/>
+  <rect x="1.5" y="1.5" width="253" height="253" rx="56.5" fill="none" stroke="#FFFFFF" stroke-opacity=".08" stroke-width="3"/>
+  <g fill="none" stroke-linecap="round">
+    <circle cx="112" cy="146" r="52" stroke="#F4F6FB" stroke-width="22"/>
+    <line x1="164" y1="64" x2="164" y2="200" stroke="url(#stem)" stroke-width="22"/>
+    <path d="M188 40 A34 34 0 0 1 188 88" stroke="#6BF2C4" stroke-width="10"/>
+    <path d="M205 23 A58 58 0 0 1 205 105" stroke="#6BF2C4" stroke-opacity=".5" stroke-width="10"/>
+  </g>
+</svg>
