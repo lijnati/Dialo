@@ -1,7 +1,36 @@
 # Dialo voice agent
 
-ElevenLabs Agents + Twilio in front of the M2 server. The agent is defined as code in `voice/agent.config.json` and
-`voice/system-prompt.md`, checked by `scripts/voice-lint.ts`, and pushed by `scripts/voice-sync.ts`.
+ElevenLabs Agents + Twilio in front of the M2 server. Two agents are defined as code from one config
+(`voice/agent.config.json` + `voice/system-prompt.md`), checked by `scripts/voice-lint.ts`, and pushed by
+`scripts/voice-sync.ts`:
+
+| Agent | Who it acts as (`caller_id`) | How a call starts |
+|---|---|---|
+| `Dialo inbound (devnet, test USDC)` `agent_7101m8geg1z3fy5tazs5ha3rsad3` | `system__caller_id`: the number that called | someone dials the Dialo Twilio number (assigned to this agent) |
+| `Dialo outbound (devnet, test USDC)` `agent_7801m8gt35k7fe5tzb8e5pd5w9k9` | `system__called_number`: the number Dialo dialed | an admin runs `scripts/call-me.ts <enrolled phone>` locally ("Dialo calls you") |
+
+## Identity: what is proven and what is not (M5)
+
+- **Why two agents.** On an outbound call `system__caller_id` is Dialo's own Twilio number (observed in M3), so the
+  M3 outbound calls acted as the Twilio number's vault, not the person. The outbound agent binds identity to
+  `system__called_number` instead, the number our authenticated API call dialed.
+- **Who can start an outbound call.** Only someone holding `ELEVENLABS_API_KEY` and the server secrets, running
+  `scripts/call-me.ts` locally. It refuses numbers that are not enrolled and the Dialo number itself, and prints only
+  the conversation id. There is no endpoint, dashboard button or webhook that places a call.
+- **The LLM and clients cannot set identity.** `caller_id` has no description and is bound to a `system__` variable on
+  all 10 tools (read back from ElevenLabs after sync). ElevenLabs docs: custom dynamic variables "cannot use the
+  `system__` prefix or override system variables". Both agents have `platform_settings.auth.enable_auth = true`; an
+  unauthenticated WebSocket session to either agent was refused with "This agent requires authorization to access."
+- **voice-lint enforces it.** Each agent's binding must be the one allowed for its direction; a description (LLM
+  fillable), a custom variable (client fillable), swapped bindings, `enable_auth: false`, or an outbound agent that
+  answers the phone all fail the build (tests in `server/test/voice-config.test.ts`).
+- **Proven by a real call:** outbound → `system__called_number` is the person dialed (M3 conversation record).
+  **Not proven in M5:** no real call was placed with the new outbound agent (the user declined further calls), so
+  "balance of the user's own vault on a live call" is shown by config read-back, lint and HTTP only. **Inbound** is
+  proven by config and lint only (a Twilio trial cannot call its own number; international inbound is too costly).
+- **Risk: someone else answers the phone.** Whoever picks up acts as the owner of that number's vault. They still need
+  the PIN to send, three wrong PINs freeze the vault on chain, and the daily cap and recipient delay still apply. They
+  can hear the balance, add a saved (pending) contact and freeze the wallet without a PIN.
 
 ## Step 0 research (28 Nov 2026, current ElevenLabs docs)
 
@@ -48,16 +77,16 @@ What to buy: upgrading Twilio (about a $20 top-up) removes the trial message and
 ### Observed on a real call (not in the docs)
 
 - **Outbound calls report the agent's own Twilio number as `system__caller_id`.** `system__called_number` is the person called.
-  The real-call test was outbound (the agent dialed a phone in Ethiopia), so the tools acted as the identity enrolled for the Twilio number itself.
-  On inbound calls, the production path, `system__caller_id` is the caller.
-  Never use outbound calls with this binding for real users: every outbound call would act as one shared identity.
+  The M3 real-call test was outbound with the inbound binding, so the tools acted as the identity enrolled for the Twilio number itself.
+  Fixed in M5 with a separate outbound agent bound to `system__called_number` (see the table above).
 
 ## Decisions
 
 | Item | Choice | Why |
 |---|---|---|
 | PIN mode | `dtmf` (`metadata.pin_mode`), spoken accepted as fallback | DTMF proven on a real call with transcript redaction; spoken PINs would sit in transcripts |
-| Identity | `caller_id` bound to `system__caller_id` on all 5 tools | The LLM cannot supply or change it; enforced by voice-lint |
+| Identity | inbound: `system__caller_id`; outbound: `system__called_number`; on all 5 tools of each agent | The LLM and clients cannot supply or change it; enforced by voice-lint |
+| Access | `enable_auth: true` on both agents; outbound calls only from local `call-me.ts` | No public widget, link or webhook can start a call |
 | Auth | `x-dialo-secret` header from ElevenLabs secret `dialo_tool_secret` | Git holds only the secret's name |
 | LLM | `gemini-2.5-flash`, temperature 0 | Fast tool calling; deterministic |
 | ASR | `asr.keywords`: Abebe, Chaltu, Dialo, test USDC | Without them, phone ASR heard "Abebe" as Abigail / ABN / Abbeville |
@@ -69,7 +98,9 @@ What to buy: upgrading Twilio (about a $20 top-up) removes the trial message and
 ```powershell
 cd server
 npx tsx ../scripts/voice-lint.ts          # static safety checks (also runs in pnpm test)
-npx tsx ../scripts/voice-sync.ts          # create/update secret, 5 tools, agent, Twilio number (idempotent)
+npx tsx ../scripts/voice-sync.ts          # create/update secret, 2 x 5 tools, 2 agents, Twilio number (idempotent)
+npx tsx ../scripts/call-me.ts <+E.164>    # admin: "Dialo calls you" to an ENROLLED number (outbound agent)
+npx tsx ../scripts/set-delay.ts <secs>    # admin: new-recipient delay (120 = demo; production default 24 h)
 npx tsx ../scripts/unlock.ts <+E.164 | vault>   # admin: unfreeze on chain + clear DB PIN lock (local only)
 ```
 
@@ -83,6 +114,7 @@ Before a demo: run `unlock.ts` for the demo number, check `curl https://dialo-bl
   - queued `report_pin`/freeze transactions are kept alive with `waitUntil`. Verified: a 3-wrong-PIN lockout froze the vault on chain.
   - the reconciler runs opportunistically on requests, at most every 30 s, instead of on a timer.
 - The intended host is one always-on instance with no autoscaling (Railway Hobby or Render Starter). `server/Dockerfile` is provided for that path but **was not built or tested** (no Docker on this machine).
-- `DEMO_SHOW_REJECTIONS=true` is set for recording. It must be `false` outside recordings: rejected sends then cost no fees and nothing lands on chain.
+- `DEMO_SHOW_REJECTIONS=true` is set on the host for the demo (verified M5: every over-cap rejection in the reliability runs has an on-chain signature). It is a demo setting: each rejected send lands as a failed tx and costs the operator a fee, so a caller could drain operator SOL with repeated over-cap attempts (bounded by the 20 calls/min rate limit). Set it to `false` outside the demo: preflight then rejects before sending, no fee, but the dashboard cannot show the rejection.
+- RPC: the server uses a dedicated Helius devnet key (`SOLANA_RPC_URL`, server-only); the dashboard uses a second, public Helius key restricted to the `dialo-web-rho.vercel.app` origin.
 - Env vars on the host: `SOLANA_RPC_URL`, `OPERATOR_SECRET_KEY`, `PHONE_HMAC_KEY`, `PIN_PEPPER`, `TOOL_SECRET`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `DEMO_SHOW_REJECTIONS`, `RATE_LIMIT_PER_MIN`, `PORT` (required by the schema, unused on Vercel).
   `ADMIN_KEYPAIR_PATH`, `ELEVENLABS_API_KEY` and `TWILIO_*` are **not** set on the host.
