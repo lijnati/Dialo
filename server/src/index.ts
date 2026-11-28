@@ -16,7 +16,6 @@ async function main() {
   const log = createLogger();
   const env = loadEnv(); // throws with a list of missing or weak values; never prints them
   const chain = new SolanaChain(env.rpcUrl, env.operatorSecretKey);
-  env.operatorSecretKey.fill(0); // the Keypair holds its own copy
   const info = await chain.init();
   const store = new SupabaseStore(env.supabaseUrl, env.supabaseServiceRoleKey);
   const service = new DialoService({
@@ -37,7 +36,14 @@ async function main() {
   await reconcile();
   setInterval(reconcile, 30_000).unref();
 
-  const app = createApp({ service, chain, log, toolSecret: env.toolSecret, phoneHmacKey: env.phoneHmacKey });
+  const app = createApp({
+    service,
+    chain,
+    log,
+    toolSecret: env.toolSecret,
+    phoneHmacKey: env.phoneHmacKey,
+    rateLimitPerMin: env.rateLimitPerMin,
+  });
   serve({ fetch: app.fetch, port: env.port }, (a) => log.info({ port: a.port }, "listening"));
 }
 
