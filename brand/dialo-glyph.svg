@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Dialo">
+  <defs>
+    <linearGradient id="stem" gradientUnits="userSpaceOnUse" x1="0" y1="64" x2="0" y2="200">
+      <stop offset="0" stop-color="#2EDDA6"/>
+      <stop offset="0.4" stop-color="currentColor"/>
+      <stop offset="1" stop-color="currentColor"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke-linecap="round" color="#F4F6FB">
+    <circle cx="112" cy="146" r="52" stroke="currentColor" stroke-width="22"/>
+    <line x1="164" y1="64" x2="164" y2="200" stroke="url(#stem)" stroke-width="22"/>
+    <path d="M188 40 A34 34 0 0 1 188 88" stroke="#2EDDA6" stroke-width="10"/>
+    <path d="M205 23 A58 58 0 0 1 205 105" stroke="#2EDDA6" stroke-opacity=".5" stroke-width="10"/>
+  </g>
+</svg>
