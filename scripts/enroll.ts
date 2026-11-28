@@ -234,6 +234,7 @@ if (require.main === module) {
     for (const s of r.signatures)
       console.log(`${s.label}: https://explorer.solana.com/tx/${s.signature}?cluster=devnet`);
     console.log(`vault ${r.vault}`);
+    process.exit(0); // the confirmation websocket keeps the process alive otherwise
   })().catch((e) => {
     console.error((e as Error).message);
     process.exit(1);
