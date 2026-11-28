@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lintVoiceConfig, loadVoiceFiles } from "../../scripts/voice-lint";
+import { lintVoiceConfig, loadVoiceFiles, materializeTools } from "../../scripts/voice-lint";
 
 const { configText, promptText } = loadVoiceFiles();
 const mutate = (f: (c: any) => void) => {
@@ -13,16 +13,48 @@ describe("voice agent config lint", () => {
     expect(lintVoiceConfig(configText, promptText)).toEqual([]);
   });
 
-  it("fails if caller_id gets a description the LLM could act on", () => {
-    const bad = mutate((c) => (c.tools[1].properties.caller_id.description = "The caller's phone number"));
-    expect(lintVoiceConfig(bad, promptText).join("\n")).toMatch(/caller_id must not have "description"/);
+  it("defines an inbound and an outbound agent with the two platform bindings", () => {
+    const c = JSON.parse(configText);
+    expect(c.agents.inbound.identity_variable).toBe("system__caller_id");
+    expect(c.agents.outbound.identity_variable).toBe("system__called_number");
+    for (const k of ["inbound", "outbound"]) {
+      for (const t of materializeTools(c, k)) {
+        expect(t.properties.caller_id).toEqual({ type: "string", dynamic_variable: c.agents[k].identity_variable });
+      }
+    }
   });
 
-  it("fails if caller_id is unbound or bound to an LLM-writable variable", () => {
-    const unbound = mutate((c) => delete c.tools[0].properties.caller_id.dynamic_variable);
-    expect(lintVoiceConfig(unbound, promptText).join("\n")).toMatch(/caller_id must be bound/);
-    const demo = mutate((c) => (c.metadata.identity_variable = "dialo_demo_caller_id"));
-    expect(lintVoiceConfig(demo, promptText).join("\n")).toMatch(/identity_variable must be/);
+  it("fails if caller_id gets a description the LLM could act on (LLM-filled)", () => {
+    const bad = mutate((c) => (c.tools[1].properties.caller_id.description = "The caller's phone number"));
+    expect(lintVoiceConfig(bad, promptText).join(" | ")).toMatch(/caller_id must not have "description"/);
+    const unbound = mutate((c) => (c.tools[0].properties.caller_id = { type: "string", description: "your number" }));
+    expect(lintVoiceConfig(unbound, promptText).join(" | ")).toMatch(/caller_id must be bound/);
+  });
+
+  it("fails if an agent's identity is a client-settable variable (web widget / custom dynamic variable)", () => {
+    const client = mutate((c) => (c.agents.outbound.identity_variable = "dialo_demo_caller_id"));
+    const errs = lintVoiceConfig(client, promptText).join(" | ");
+    expect(errs).toMatch(/agent outbound: identity_variable must be system__called_number/);
+    expect(errs).toMatch(/custom variables can be set by a client/);
+    const direct = mutate((c) => (c.tools[2].properties.caller_id = { type: "string", dynamic_variable: "user_phone" }));
+    expect(lintVoiceConfig(direct, promptText).join(" | ")).toMatch(/caller_id must be bound to the agent identity/);
+  });
+
+  it("fails if the bindings are swapped between directions", () => {
+    const swapped = mutate((c) => {
+      c.agents.inbound.identity_variable = "system__called_number";
+      c.agents.outbound.identity_variable = "system__caller_id";
+    });
+    const errs = lintVoiceConfig(swapped, promptText).join(" | ");
+    expect(errs).toMatch(/agent inbound: identity_variable must be system__caller_id/);
+    expect(errs).toMatch(/agent outbound: identity_variable must be system__called_number/);
+  });
+
+  it("fails if an agent is public or the outbound agent would answer inbound calls", () => {
+    const pub = mutate((c) => (c.agent.auth.enable_auth = false));
+    expect(lintVoiceConfig(pub, promptText).join(" | ")).toMatch(/enable_auth must be true/);
+    const answer = mutate((c) => (c.agents.outbound.assign_phone_number = true));
+    expect(lintVoiceConfig(answer, promptText).join(" | ")).toMatch(/must not answer inbound calls/);
   });
 
   it("fails if a secret is inlined", () => {

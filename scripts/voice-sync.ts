@@ -1,12 +1,20 @@
-// Creates or updates the Dialo ElevenLabs agent from voice/agent.config.json. Idempotent: tools and the agent are
-// matched by name, the tool secret is stored once as an ElevenLabs workspace secret, and a Twilio number (if
-// TWILIO_* is set) is imported once and pointed at the agent. Prints ids only; never prints keys.
+// Creates or updates the Dialo ElevenLabs agents (inbound + outbound) from voice/agent.config.json. Idempotent: tools
+// are matched by name AND identity binding (each agent has its own 5 tools), agents by name (or a legacy name), the
+// tool secret is stored once as an ElevenLabs workspace secret, and a Twilio number (if TWILIO_* is set) is imported
+// once and assigned to the agent with assign_phone_number (inbound only). Prints ids only; never prints keys.
 // Usage (from server/): npx tsx ../scripts/voice-sync.ts [--update-secret]
 // Reads server/.env: ELEVENLABS_API_KEY, TOOL_SECRET, optional TWILIO_ACCOUNT_SID / TWILIO_AUTH_TOKEN /
 // TWILIO_PHONE_NUMBER. Node builtins only.
 import { existsSync, readFileSync } from "fs";
 import path from "path";
-import { lintVoiceConfig, loadVoiceFiles, ROOT, type VoiceConfig, type VoiceTool } from "./voice-lint";
+import {
+  lintVoiceConfig,
+  loadVoiceFiles,
+  materializeTools,
+  ROOT,
+  type VoiceConfig,
+  type VoiceTool,
+} from "./voice-lint";
 
 const API = "https://api.elevenlabs.io";
 const envFile = path.join(ROOT, "server/.env");
@@ -49,15 +57,16 @@ export function toolConfig(t: VoiceTool, c: VoiceConfig, secretId: string) {
   };
 }
 
-export function agentPayload(c: VoiceConfig, prompt: string, toolIds: string[]) {
+export function agentPayload(c: VoiceConfig, agentKey: string, prompt: string, toolIds: string[]) {
   const a = c.agent;
+  const def = c.agents[agentKey]!;
   const pin = c.pin_mode_instructions[c.metadata.pin_mode]!;
   return {
-    name: a.name,
+    name: def.name,
     tags: ["dialo", "devnet"],
     conversation_config: {
       agent: {
-        first_message: a.first_message,
+        first_message: def.first_message,
         language: a.language,
         prompt: {
           prompt: prompt.replace("<<PIN_MODE_INSTRUCTIONS>>", pin),
@@ -71,14 +80,15 @@ export function agentPayload(c: VoiceConfig, prompt: string, toolIds: string[]) 
       },
       tts: { voice_id: a.voice_id, model_id: a.tts_model },
       // Boost the demo contact names: phone-line ASR heard "Abebe" as "Abigail", "ABN", "Abbeville".
-      asr: { keywords: a.asr_keywords ?? [] },
+      asr: { keywords: def.asr_keywords ?? a.asr_keywords ?? [] },
       turn: a.turn,
       conversation: {
         max_duration_seconds: a.max_duration_seconds,
         dtmf_input_settings: c.metadata.pin_mode === "dtmf" ? a.dtmf_input_settings : null,
       },
     },
-    platform_settings: { privacy: a.privacy },
+    // auth.enable_auth: no public widget, share link or unauthenticated session can start this agent.
+    platform_settings: { privacy: a.privacy, auth: { enable_auth: a.auth?.enable_auth === true } },
   };
 }
 
@@ -105,41 +115,54 @@ async function main() {
     out(`secret ${secretName}: updated`);
   } else out(`secret ${secretName}: exists (pass --update-secret after rotating TOOL_SECRET)`);
 
-  // 2. Tools, matched by name.
-  const existing = await api<{ tools: { id: string; tool_config: { name: string } }[] }>("GET", "/v1/convai/tools");
-  const toolIds: string[] = [];
-  for (const t of c.tools) {
-    const cfg = toolConfig(t, c, secretId!);
-    const found = existing.tools.find((x) => x.tool_config?.name === t.name);
-    if (found) {
-      await api("PATCH", `/v1/convai/tools/${found.id}`, { tool_config: cfg });
-      toolIds.push(found.id);
-      out(`tool ${t.name}: updated ${found.id}`);
-    } else {
-      const created = await api("POST", "/v1/convai/tools", { tool_config: cfg });
-      toolIds.push(created.id);
-      out(`tool ${t.name}: created ${created.id}`);
+  // 2 + 3. Per agent: its 5 tools (matched by name and caller_id binding), then the agent (matched by name).
+  const existing = await api<{ tools: { id: string; tool_config: any }[] }>("GET", "/v1/convai/tools");
+  const binding = (tc: any) => tc?.api_schema?.request_body_schema?.properties?.caller_id?.dynamic_variable;
+  const agentIds: Record<string, string> = {};
+  for (const key of Object.keys(c.agents)) {
+    const def = c.agents[key]!;
+    const toolIds: string[] = [];
+    for (const t of materializeTools(c, key)) {
+      const cfg = toolConfig(t, c, secretId!);
+      const found = existing.tools.find(
+        (x) => x.tool_config?.name === t.name && binding(x.tool_config) === def.identity_variable
+      );
+      if (found) {
+        await api("PATCH", `/v1/convai/tools/${found.id}`, { tool_config: cfg });
+        toolIds.push(found.id);
+        out(`[${key}] tool ${t.name}: updated ${found.id}`);
+      } else {
+        const created = await api("POST", "/v1/convai/tools", { tool_config: cfg });
+        existing.tools.push({ id: created.id, tool_config: cfg });
+        toolIds.push(created.id);
+        out(`[${key}] tool ${t.name}: created ${created.id}`);
+      }
     }
-  }
-
-  // 3. The agent, matched by name.
-  const payload = agentPayload(c, promptText, toolIds);
-  const agents = await api<{ agents: { agent_id: string; name: string }[] }>(
-    "GET",
-    `/v1/convai/agents?search=${encodeURIComponent(c.agent.name)}&page_size=30`
-  );
-  let agentId = agents.agents.find((a) => a.name === c.agent.name)?.agent_id;
-  if (agentId) {
-    await api("PATCH", `/v1/convai/agents/${agentId}`, payload);
-    out(`agent: updated ${agentId}`);
-  } else {
-    agentId = (await api("POST", "/v1/convai/agents/create", payload)).agent_id;
-    out(`agent: created ${agentId}`);
+    const payload = agentPayload(c, key, promptText, toolIds);
+    let agentId: string | undefined;
+    for (const name of [def.name, ...(def.legacy_names ?? [])]) {
+      const found = await api<{ agents: { agent_id: string; name: string }[] }>(
+        "GET",
+        `/v1/convai/agents?search=${encodeURIComponent(name)}&page_size=30`
+      );
+      agentId = found.agents.find((a) => a.name === name)?.agent_id;
+      if (agentId) break;
+    }
+    if (agentId) {
+      await api("PATCH", `/v1/convai/agents/${agentId}`, payload);
+      out(`[${key}] agent: updated ${agentId} (${def.identity_variable})`);
+    } else {
+      agentId = (await api("POST", "/v1/convai/agents/create", payload)).agent_id;
+      out(`[${key}] agent: created ${agentId} (${def.identity_variable})`);
+    }
+    agentIds[key] = agentId!;
   }
 
   // 4. Twilio number (optional), imported once and assigned to the agent for inbound calls.
   const { TWILIO_ACCOUNT_SID: sid, TWILIO_AUTH_TOKEN: token, TWILIO_PHONE_NUMBER: phone } = process.env;
-  if (sid && token && phone) {
+  const phoneAgentKey = Object.keys(c.agents).find((k) => c.agents[k]!.assign_phone_number);
+  const agentId = phoneAgentKey ? agentIds[phoneAgentKey] : undefined;
+  if (sid && token && phone && agentId) {
     const nums = await api<any[]>("GET", "/v1/convai/phone-numbers");
     const found = nums.find((n) => n.phone_number === phone);
     if (found) {
@@ -159,7 +182,8 @@ async function main() {
     }
   } else out("phone: TWILIO_* not set, skipped");
 
-  out(`\nagent_id=${agentId}  pin_mode=${c.metadata.pin_mode}  tools=${c.metadata.server_url}/tools/*`);
+  for (const [k, id] of Object.entries(agentIds)) out(`${k}_agent_id=${id}`);
+  out(`pin_mode=${c.metadata.pin_mode}  tools=${c.metadata.server_url}/tools/*`);
 }
 
 if (require.main === module) {

@@ -2,7 +2,7 @@
   "metadata": {
     "pin_mode": "dtmf",
     "pin_mode_note": "dtmf = keypad digits, redacted from ElevenLabs transcripts and logs (the LLM still sees them to pass to confirm_send). spoken = fallback. See docs/VOICE.md.",
-    "identity_variable": "system__caller_id",
+    "identity_note": "caller_id is never an LLM parameter. Each agent binds it to one platform (system__) variable: inbound = the number that called us, outbound = the number our admin-only call-me script dialed. See docs/VOICE.md.",
     "server_url": "https://dialo-blush.vercel.app",
     "secret_refs": {
       "x-dialo-secret": "dialo_tool_secret"
@@ -12,16 +12,40 @@
     "dtmf": "Ask the caller to type their PIN on the phone keypad and press the hash key. Keypad digits arrive as a short string of numbers. If the caller says the PIN out loud instead, accept it the same way.",
     "spoken": "Ask the caller to say their PIN one digit at a time. Pass exactly what they said as the pin; the server turns spoken digits into numbers."
   },
+  "agents": {
+    "inbound": {
+      "name": "Dialo inbound (devnet, test USDC)",
+      "legacy_names": [
+        "Dialo (devnet, test USDC)"
+      ],
+      "direction": "inbound",
+      "identity_variable": "system__caller_id",
+      "assign_phone_number": true,
+      "first_message": "Hi, this is Dialo, your test USDC wallet on devnet. What would you like to do?"
+    },
+    "outbound": {
+      "name": "Dialo outbound (devnet, test USDC)",
+      "legacy_names": [],
+      "direction": "outbound",
+      "identity_variable": "system__called_number",
+      "assign_phone_number": false,
+      "first_message": "Hi, this is Dialo calling about your test USDC wallet on devnet. What would you like to do?"
+    }
+  },
   "agent": {
-    "name": "Dialo (devnet, test USDC)",
     "prompt_file": "voice/system-prompt.md",
-    "first_message": "Hi, this is Dialo, your test USDC wallet on devnet. What would you like to do?",
     "language": "en",
     "llm": "gemini-2.5-flash",
     "temperature": 0,
     "voice_id": "cjVigY5qzO86Huf0OWal",
     "tts_model": "eleven_flash_v2",
-    "asr_keywords": ["Abebe", "Chaltu", "Dialo", "test USDC"],
+    "asr_keywords": [
+      "Abebe",
+      "Chaltu",
+      "Sara",
+      "Dialo",
+      "test USDC"
+    ],
     "turn": {
       "turn_timeout": 10,
       "silence_end_call_timeout": 25
@@ -36,6 +60,9 @@
       "record_voice": false,
       "retention_days": 3,
       "delete_audio": true
+    },
+    "auth": {
+      "enable_auth": true
     }
   },
   "tools": [
@@ -48,10 +75,12 @@
       "properties": {
         "caller_id": {
           "type": "string",
-          "dynamic_variable": "system__caller_id"
+          "bind": "identity"
         }
       },
-      "required": ["caller_id"]
+      "required": [
+        "caller_id"
+      ]
     },
     {
       "name": "prepare_send",
@@ -62,7 +91,7 @@
       "properties": {
         "caller_id": {
           "type": "string",
-          "dynamic_variable": "system__caller_id"
+          "bind": "identity"
         },
         "recipient_name": {
           "type": "string",
@@ -73,7 +102,11 @@
           "description": "The amount the caller said, as digits with an optional decimal point, for example 5 or 2.5. No words, no currency."
         }
       },
-      "required": ["caller_id", "recipient_name", "amount"]
+      "required": [
+        "caller_id",
+        "recipient_name",
+        "amount"
+      ]
     },
     {
       "name": "confirm_send",
@@ -84,7 +117,7 @@
       "properties": {
         "caller_id": {
           "type": "string",
-          "dynamic_variable": "system__caller_id"
+          "bind": "identity"
         },
         "intent_id": {
           "type": "string",
@@ -95,7 +128,11 @@
           "description": "The PIN the caller just entered or said, exactly as given. Never repeat it aloud."
         }
       },
-      "required": ["caller_id", "intent_id", "pin"]
+      "required": [
+        "caller_id",
+        "intent_id",
+        "pin"
+      ]
     },
     {
       "name": "add_recipient",
@@ -106,14 +143,17 @@
       "properties": {
         "caller_id": {
           "type": "string",
-          "dynamic_variable": "system__caller_id"
+          "bind": "identity"
         },
         "recipient_name": {
           "type": "string",
           "description": "The saved contact's name exactly as the caller said it. Never an address or number."
         }
       },
-      "required": ["caller_id", "recipient_name"]
+      "required": [
+        "caller_id",
+        "recipient_name"
+      ]
     },
     {
       "name": "freeze_wallet",
@@ -124,10 +164,12 @@
       "properties": {
         "caller_id": {
           "type": "string",
-          "dynamic_variable": "system__caller_id"
+          "bind": "identity"
         }
       },
-      "required": ["caller_id"]
+      "required": [
+        "caller_id"
+      ]
     }
   ]
 }
