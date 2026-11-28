@@ -2,8 +2,12 @@
 // agent (caller_id bound to system__called_number, the number dialed here). Admin-only and local by design: it needs
 // ELEVENLABS_API_KEY and the server secrets from server/.env. There is deliberately no endpoint, button or webhook that
 // can trigger a call, so nobody can use Dialo to spam a number.
-// Usage (from server/): npx tsx ../scripts/call-me.ts <+E.164 enrolled phone>
+// Usage (from server/): npx tsx ../scripts/call-me.ts <+E.164 enrolled phone> [--demo-vault]
 // Prints only the conversation id (never the phone number, keys or PIN).
+//
+// --demo-vault is the honest FALLBACK (M3 behaviour): the call uses the INBOUND agent, whose identity is
+// system__caller_id, which on an outbound call is the Dialo Twilio number itself. The person who answers then acts as
+// the Twilio number's demo vault (2hzH…U5rC), not as their own. Anything recorded this way must say so on screen.
 import { existsSync, readFileSync } from "fs";
 import path from "path";
 import { loadEnv } from "../server/src/env";
@@ -36,9 +40,15 @@ async function main() {
     return j;
   };
   const cfg = JSON.parse(readFileSync(path.join(ROOT, "voice/agent.config.json"), "utf8"));
-  const name: string = cfg.agents.outbound.name;
-  if (cfg.agents.outbound.identity_variable !== "system__called_number")
+  const demoVault = process.argv.includes("--demo-vault");
+  const name: string = demoVault ? cfg.agents.inbound.name : cfg.agents.outbound.name;
+  if (!demoVault && cfg.agents.outbound.identity_variable !== "system__called_number")
     throw new Error("outbound agent binding changed");
+  if (demoVault)
+    process.stderr.write(
+      "WARNING --demo-vault: the person who answers acts as the Dialo Twilio number's demo vault, not their own. " +
+        "Label any recording accordingly.\n"
+    );
   const agents = await el(`/v1/convai/agents?search=${encodeURIComponent(name)}&page_size=30`);
   const agentId = agents.agents?.find((a: { name: string }) => a.name === name)?.agent_id;
   if (!agentId) throw new Error("outbound agent not found; run voice-sync first");
