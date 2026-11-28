@@ -98,7 +98,8 @@ def main():
             add("WARN", "No live app link in the first 25 lines of README.")
         if len(text.split()) < 150:
             add("WARN", f"README is short ({len(text.split())} words); judges use it to assess depth.")
-        if re.search(r"<[A-Z][A-Za-z ]{2,30}>|\bTODO\b|TBD|lorem ipsum", text, re.I):
+        # Template slots like <Project Name> are case-sensitive (re.I would also match HTML tags like <picture>).
+        if re.search(r"<[A-Z][A-Za-z ]{2,30}>", text) or re.search(r"\bTODO\b|\bTBD\b|lorem ipsum", text, re.I):
             add("FAIL", "README contains placeholders (<...>, TODO, TBD or lorem ipsum).")
         evm = re.findall(r"\b0x[a-fA-F0-9]{40}\b", text)
         if evm or re.search(r"(?i)program id|contract address", text):
