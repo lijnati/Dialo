@@ -127,7 +127,7 @@ export function toFeedItem(row: FeedRow, signature: string | null): FeedItem {
         ...base,
         tone: "pending",
         title: `New recipient ${afterPrefix(row.label, "recipient ").replace(/ added$/, "")} added`,
-        detail: "Waiting period started. It cannot be paid until the wait ends.",
+        detail: "Added by the service, so it waits before it can be paid. The program blocks payments until the wait ends.",
       };
     case "freeze":
       return { ...base, tone: "frozen", title: "Wallet frozen", detail: "No money can leave until it is unfrozen." };
@@ -136,7 +136,7 @@ export function toFeedItem(row: FeedRow, signature: string | null): FeedItem {
         ...base,
         tone: "frozen",
         title: "Wallet locked after wrong PINs",
-        detail: "Frozen on chain. No money can leave until an admin review.",
+        detail: "Frozen on chain. No money can leave until the owner or admin unfreezes.",
       };
     default:
       return { ...base, tone: "neutral", title: row.label, detail: null };

@@ -109,12 +109,14 @@ describe("toFeedItem for each type", () => {
   it("add_recipient", () => {
     const i = toFeedItem(row({ kind: "add_recipient", label: "recipient DpsL…U9QJ added" }), SIG);
     expect(i).toMatchObject({ tone: "pending", title: "New recipient DpsL…U9QJ added" });
+    expect(i.detail).toContain("Added by the service"); // owner-added recipients are active at once (M1)
   });
   it("freeze and locked", () => {
     expect(toFeedItem(row({ kind: "freeze", label: "vault 2hzH…U5rC frozen" }), null).title).toBe("Wallet frozen");
     const l = toFeedItem(row({ kind: "locked", label: "vault 2hzH…U5rC locked" }), null);
     expect(l.title).toBe("Wallet locked after wrong PINs");
     expect(l.title + l.detail).not.toMatch(/\d/); // no lock counters
+    expect(l.detail).toBe("Frozen on chain. No money can leave until the owner or admin unfreezes.");
   });
   it("unknown kind shows the label", () =>
     expect(toFeedItem(row({ kind: "other", label: "x" }), null)).toMatchObject({ tone: "neutral", title: "x" }));

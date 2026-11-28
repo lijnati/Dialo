@@ -29,7 +29,7 @@ export default function Dashboard() {
 function Live() {
   const now = useNow();
   const chain = useChain();
-  const feed = useFeed(chain.refresh);
+  const feed = useFeed(chain.refresh, chain.snap?.signatures ?? null);
   const snap = chain.snap;
 
   const items = useMemo(

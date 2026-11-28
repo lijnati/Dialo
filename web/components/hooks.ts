@@ -3,8 +3,8 @@ import { Connection, PublicKey } from "@solana/web3.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fetchSignatures, fetchVaultState, type VaultState } from "@/lib/chain";
 import { config } from "@/lib/config";
-import type { FeedRow } from "@/lib/format";
-import { latestFeed, supabase } from "@/lib/supabase";
+import { shortAddress, type FeedRow } from "@/lib/format";
+import { supabase, vaultFeedRows } from "@/lib/supabase";
 
 const CHAIN_POLL_MS = 4000;
 const FEED_POLL_MS = 3000;
@@ -107,15 +107,26 @@ export function useChain() {
 
 export type FeedMode = "connecting" | "live" | "polling" | "paused";
 
-/** Latest 30 rows, then Realtime inserts; falls back to 3 s polling if Realtime is not up within 5 s or drops. */
-export function useFeed(onNew: () => void) {
+/**
+ * The vault's latest 30 rows (selected by the vault's own signatures, so other vaults' activity cannot push them out),
+ * then Realtime inserts; falls back to 3 s polling if Realtime is not up within 5 s or drops. Waits for the first
+ * signature list from the chain before loading.
+ */
+export function useFeed(onNew: () => void, signatures: ReadonlySet<string> | null) {
   const [rows, setRows] = useState<FeedRow[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [mode, setMode] = useState<FeedMode>("connecting");
   const onNewRef = useRef(onNew);
+  const sigsRef = useRef(signatures);
+  const loadRef = useRef<() => void>(() => {});
   useEffect(() => {
     onNewRef.current = onNew;
   }, [onNew]);
+  useEffect(() => {
+    const had = sigsRef.current;
+    sigsRef.current = signatures;
+    if (signatures && (!had || signatures.size !== had.size)) loadRef.current(); // first list, or new txs
+  }, [signatures]);
 
   useEffect(() => {
     let alive = true;
@@ -128,14 +139,16 @@ export function useFeed(onNew: () => void) {
       const fresh = incoming.filter((r) => !seen.has(r.id));
       if (!fresh.length) return false;
       for (const r of fresh) seen.add(r.id);
-      setRows((prev) => [...prev, ...fresh].sort((a, b) => b.id - a.id).slice(0, 60));
+      setRows((prev) => [...prev, ...fresh].sort((a, b) => b.id - a.id).slice(0, 500));
       return true;
     };
 
     /** Returns null on failure, else whether anything new arrived. */
     const load = async (): Promise<boolean | null> => {
+      const sigs = sigsRef.current;
+      if (!sigs) return false; // not yet known; the signatures effect calls load again
       try {
-        const latest = await latestFeed(30);
+        const latest = await vaultFeedRows(sigs, shortAddress(config.vault), 30);
         if (!alive) return false;
         const added = merge(latest);
         setLoaded(true);
@@ -161,10 +174,13 @@ export function useFeed(onNew: () => void) {
       poll = null;
     };
 
-    void load().then((r) => {
-      first = false;
-      if (r === null) startPolling();
-    });
+    loadRef.current = () =>
+      void load().then((r) => {
+        if (r === null) startPolling();
+        else if (r && !first) onNewRef.current();
+        if (r !== false || sigsRef.current) first = false;
+      });
+    loadRef.current();
 
     const sb = supabase();
     const channel = sb
