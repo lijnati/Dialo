@@ -44,13 +44,13 @@ function Live() {
 
   return (
     <Shell chain={chain.status} feed={feed.mode}>
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <WalletCard status={chain.status} snap={snap} now={now} />
         <section aria-labelledby="feed-h" className="card flex flex-col p-5 sm:p-6">
           <div className="flex items-baseline justify-between gap-3">
-            <h2 id="feed-h" className="text-lg font-semibold">
-              Live activity
-            </h2>
+            <h3 id="feed-h" className="text-lg font-semibold tracking-tight">
+              Activity
+            </h3>
             <FeedBadge mode={feed.mode} />
           </div>
           {feed.mode === "paused" && (
@@ -71,36 +71,21 @@ function Live() {
   );
 }
 
+/** The live section's own frame: program link and chain status. Page chrome lives in the landing page. */
 function Shell({ chain, feed, children }: { chain: ChainStatus; feed: FeedMode; children: React.ReactNode }) {
   return (
-    <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col px-4 py-5 sm:px-6 sm:py-8">
-      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-3xl font-bold tracking-tight">Dialo</h1>
-          <span className="badge">Devnet · test USDC, not real money</span>
-        </div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-          <span className="muted">
-            Program{" "}
-            <a className="link mono" href={explorerAddress(config.programId)} target="_blank" rel="noreferrer">
-              {shortAddress(config.programId)}
-            </a>
-          </span>
+    <div data-feed-mode={feed}>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 text-sm">
+        <span className="muted flex flex-wrap items-center gap-2">
+          Program
+          <a className="link mono" href={explorerAddress(config.programId)} target="_blank" rel="noreferrer">
+            {shortAddress(config.programId)}
+          </a>
           {config.programId && <CopyButton value={config.programId} label="program id" />}
-          <ChainBadge status={chain} />
-        </div>
-      </header>
-      <main className="mt-6 flex-1" data-feed-mode={feed}>
-        {children}
-      </main>
-      <footer className="mt-8 border-t pt-5 text-sm" style={{ borderColor: "var(--line)" }}>
-        <ul className="grid gap-2 sm:grid-cols-3">
-          <li>The server can only tighten limits.</li>
-          <li>Money moves only to recipients that finished their wait.</li>
-          <li>Daily limit is checked by the program, not by us.</li>
-        </ul>
-        <p className="muted mt-3">Demo on devnet. The program upgrade key is held by the team.</p>
-      </footer>
+        </span>
+        <ChainBadge status={chain} />
+      </div>
+      {children}
     </div>
   );
 }
@@ -111,9 +96,9 @@ function WalletCard({ status, snap, now }: { status: ChainStatus; snap: ReturnTy
   return (
     <section aria-labelledby="wallet-h" className="card p-5 sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="wallet-h" className="text-lg font-semibold">
+        <h3 id="wallet-h" className="text-lg font-semibold tracking-tight">
           Demo wallet
-        </h2>
+        </h3>
         <span className="flex items-center gap-2 text-sm">
           <a className="link mono" href={explorerAddress(config.vault)} target="_blank" rel="noreferrer">
             {shortAddress(config.vault)}
@@ -129,7 +114,7 @@ function WalletCard({ status, snap, now }: { status: ChainStatus; snap: ReturnTy
       {snap && v && (
         <>
           <p className="mt-5 flex flex-wrap items-baseline gap-x-3">
-            <span className="num text-5xl font-bold sm:text-6xl" data-testid="balance">
+            <span className="num mono text-5xl font-semibold tracking-tight sm:text-6xl" data-testid="balance">
               {formatAmount(snap.balance)}
             </span>
             <span className="text-xl font-medium">test USDC</span>
@@ -151,7 +136,7 @@ function WalletCard({ status, snap, now }: { status: ChainStatus; snap: ReturnTy
           <Meter spent={v.spentInWindow} cap={v.dailyCap} windowStart={v.windowStart} nowSec={nowSec} ready={now > 0} />
 
           <div className="mt-6">
-            <h3 className="font-semibold">Saved recipients</h3>
+            <h4 className="font-semibold">Saved recipients</h4>
             <p className="muted text-sm">New recipients wait before they can be paid</p>
             {v.recipients.length === 0 && <p className="muted mt-3 text-sm">None yet.</p>}
             <ul className="mt-3 flex flex-col divide-y" style={{ borderColor: "var(--line)" }}>
@@ -192,7 +177,7 @@ function Meter(p: { spent: bigint; cap: bigint; windowStart: number; nowSec: num
   return (
     <div className="mt-6">
       <div className="flex items-baseline justify-between gap-2">
-        <h3 className="font-semibold">Daily limit</h3>
+        <h4 className="font-semibold">Daily limit</h4>
         <span className="num text-sm" data-testid="cap">
           {p.ready ? `${formatAmount(m.spent)} of ${formatAmount(m.cap)} test USDC today` : "…"}
         </span>
@@ -252,7 +237,12 @@ function ChainBadge({ status }: { status: ChainStatus }) {
 
 function FeedBadge({ mode }: { mode: FeedMode }) {
   const text = { connecting: "Connecting", live: "Live", polling: "Updating every 3 s", paused: "Paused" }[mode];
-  return <span className={`status ${mode === "live" ? "status-ok" : mode === "paused" ? "status-warn" : ""}`}>{text}</span>;
+  return (
+    <span className={`status ${mode === "live" ? "status-ok" : mode === "paused" ? "status-warn" : ""}`}>
+      {mode === "live" && <span aria-hidden className="live-dot" />}
+      {text}
+    </span>
+  );
 }
 
 function CopyButton({ value, label }: { value: string; label: string }) {

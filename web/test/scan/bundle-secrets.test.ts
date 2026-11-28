@@ -23,7 +23,8 @@ function files(dir: string): string[] {
 function serverEnvValues(): string[] {
   const p = path.resolve(WEB, "../server/.env");
   if (!existsSync(p)) return [];
-  const keep = ["OPERATOR_SECRET_KEY", "PHONE_HMAC_KEY", "PIN_PEPPER", "TOOL_SECRET", "SUPABASE_SERVICE_ROLE_KEY", "ELEVENLABS_API_KEY", "TWILIO_AUTH_TOKEN"];
+  // SOLANA_RPC_URL: the server's private Helius key (M5); the web app has its own origin-restricted key.
+  const keep = ["SOLANA_RPC_URL", "OPERATOR_SECRET_KEY", "PHONE_HMAC_KEY", "PIN_PEPPER", "TOOL_SECRET", "SUPABASE_SERVICE_ROLE_KEY", "ELEVENLABS_API_KEY", "TWILIO_AUTH_TOKEN"];
   return readFileSync(p, "utf8")
     .split(/\r?\n/)
     .map((l) => l.match(/^([A-Z_]+)=(.*)$/))

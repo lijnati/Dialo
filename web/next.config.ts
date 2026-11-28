@@ -1,9 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // One static page: the experimental cacheComponents / partialPrefetching scaffold defaults add client runtime it
+  // does not use (removed in M4b for mobile performance).
   turbopack: {
     rules: {
       "*.css": {
