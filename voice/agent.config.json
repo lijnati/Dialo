@@ -1,0 +1,133 @@
+{
+  "metadata": {
+    "pin_mode": "dtmf",
+    "pin_mode_note": "dtmf = keypad digits, redacted from ElevenLabs transcripts and logs (the LLM still sees them to pass to confirm_send). spoken = fallback. See docs/VOICE.md.",
+    "identity_variable": "system__caller_id",
+    "server_url": "https://dialo-blush.vercel.app",
+    "secret_refs": {
+      "x-dialo-secret": "dialo_tool_secret"
+    }
+  },
+  "pin_mode_instructions": {
+    "dtmf": "Ask the caller to type their PIN on the phone keypad and press the hash key. Keypad digits arrive as a short string of numbers. If the caller says the PIN out loud instead, accept it the same way.",
+    "spoken": "Ask the caller to say their PIN one digit at a time. Pass exactly what they said as the pin; the server turns spoken digits into numbers."
+  },
+  "agent": {
+    "name": "Dialo (devnet, test USDC)",
+    "prompt_file": "voice/system-prompt.md",
+    "first_message": "Hi, this is Dialo, your test USDC wallet on devnet. What would you like to do?",
+    "language": "en",
+    "llm": "gemini-2.5-flash",
+    "temperature": 0,
+    "voice_id": "cjVigY5qzO86Huf0OWal",
+    "tts_model": "eleven_flash_v2",
+    "asr_keywords": ["Abebe", "Chaltu", "Dialo", "test USDC"],
+    "turn": {
+      "turn_timeout": 10,
+      "silence_end_call_timeout": 25
+    },
+    "max_duration_seconds": 600,
+    "dtmf_input_settings": {
+      "dtmf_input_timeout": 3,
+      "hash_terminator": true,
+      "redact_input": true
+    },
+    "privacy": {
+      "record_voice": false,
+      "retention_days": 3,
+      "delete_audio": true
+    }
+  },
+  "tools": [
+    {
+      "name": "get_balance",
+      "description": "Get the caller's test USDC balance. Read the returned say verbatim.",
+      "path": "/tools/get_balance",
+      "response_timeout_secs": 10,
+      "pre_tool_speech": "auto",
+      "properties": {
+        "caller_id": {
+          "type": "string",
+          "dynamic_variable": "system__caller_id"
+        }
+      },
+      "required": ["caller_id"]
+    },
+    {
+      "name": "prepare_send",
+      "description": "Step 1 of sending test USDC to a saved contact. Returns an intent_id and a say asking for the PIN. Read the say verbatim. Never call confirm_send in the same turn.",
+      "path": "/tools/prepare_send",
+      "response_timeout_secs": 10,
+      "pre_tool_speech": "auto",
+      "properties": {
+        "caller_id": {
+          "type": "string",
+          "dynamic_variable": "system__caller_id"
+        },
+        "recipient_name": {
+          "type": "string",
+          "description": "The saved contact's name exactly as the caller said it, for example Abebe. Never an address or number."
+        },
+        "amount": {
+          "type": "string",
+          "description": "The amount the caller said, as digits with an optional decimal point, for example 5 or 2.5. No words, no currency."
+        }
+      },
+      "required": ["caller_id", "recipient_name", "amount"]
+    },
+    {
+      "name": "confirm_send",
+      "description": "Step 2 of sending. Call only after the caller has just given their PIN in this turn, with the intent_id from prepare_send. Read the say verbatim.",
+      "path": "/tools/confirm_send",
+      "response_timeout_secs": 20,
+      "pre_tool_speech": "force",
+      "properties": {
+        "caller_id": {
+          "type": "string",
+          "dynamic_variable": "system__caller_id"
+        },
+        "intent_id": {
+          "type": "string",
+          "description": "The intent_id returned by the most recent prepare_send, copied exactly."
+        },
+        "pin": {
+          "type": "string",
+          "description": "The PIN the caller just entered or said, exactly as given. Never repeat it aloud."
+        }
+      },
+      "required": ["caller_id", "intent_id", "pin"]
+    },
+    {
+      "name": "add_recipient",
+      "description": "Add one of the caller's saved contacts to their approved list. It stays pending for a safety delay. Read the say verbatim.",
+      "path": "/tools/add_recipient",
+      "response_timeout_secs": 20,
+      "pre_tool_speech": "force",
+      "properties": {
+        "caller_id": {
+          "type": "string",
+          "dynamic_variable": "system__caller_id"
+        },
+        "recipient_name": {
+          "type": "string",
+          "description": "The saved contact's name exactly as the caller said it. Never an address or number."
+        }
+      },
+      "required": ["caller_id", "recipient_name"]
+    },
+    {
+      "name": "freeze_wallet",
+      "description": "Freeze the caller's wallet so no test USDC can leave it. No PIN needed. Offer it when the caller sounds unsure or worried. Read the say verbatim.",
+      "path": "/tools/freeze_wallet",
+      "response_timeout_secs": 20,
+      "pre_tool_speech": "force",
+      "properties": {
+        "caller_id": {
+          "type": "string",
+          "dynamic_variable": "system__caller_id"
+        }
+      },
+      "required": ["caller_id"]
+    }
+  ]
+}
