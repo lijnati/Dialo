@@ -4,6 +4,7 @@ import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
 import type { Logger } from "./log";
 import { normalizePhone, phoneHash } from "./phone";
+import { normalizeSpokenPin } from "./pin";
 import type { ChainPort } from "./ports";
 import type { DialoService, ToolResult } from "./service";
 
@@ -14,7 +15,7 @@ const schemas = {
   get_balance: z.object({ caller_id: callerId }).strict(),
   prepare_send: z.object({ caller_id: callerId, recipient_name: name, amount: z.string().min(1).max(32) }).strict(),
   confirm_send: z
-    .object({ caller_id: callerId, intent_id: z.string().uuid(), pin: z.string().min(1).max(12) })
+    .object({ caller_id: callerId, intent_id: z.string().uuid(), pin: z.string().min(1).max(64) })
     .strict(),
   add_recipient: z.object({ caller_id: callerId, recipient_name: name }).strict(),
   freeze_wallet: z.object({ caller_id: callerId }).strict(),
@@ -24,7 +25,7 @@ type ToolName = keyof typeof schemas;
 /** Fixed-window counter per vault: `limit` calls per `windowMs`. In memory, so per process. */
 export class RateLimiter {
   private hits = new Map<string, { start: number; count: number }>();
-  constructor(private limit = 10, private windowMs = 60_000, private now = () => Date.now()) {}
+  constructor(private limit = 20, private windowMs = 60_000, private now = () => Date.now()) {}
   allow(key: string): boolean {
     const t = this.now();
     const h = this.hits.get(key);
@@ -50,11 +51,12 @@ export interface AppDeps {
   toolSecret: string;
   phoneHmacKey: string;
   rateLimiter?: RateLimiter;
+  rateLimitPerMin?: number;
 }
 
 export function createApp(d: AppDeps) {
   const app = new Hono();
-  const limiter = d.rateLimiter ?? new RateLimiter();
+  const limiter = d.rateLimiter ?? new RateLimiter(d.rateLimitPerMin ?? 20);
 
   app.onError((err, c) => {
     d.log.error({ err: err.message, path: c.req.path }, "unhandled error");
@@ -120,7 +122,8 @@ export function createApp(d: AppDeps) {
           res = await s.prepareSend(hash, input.recipient_name!, input.amount!);
           break;
         case "confirm_send":
-          res = await s.confirmSend(hash, input.intent_id!, input.pin!);
+          // Spoken PIN mode: "one two three four" -> "1234". Anything else passes through and fails as a wrong PIN.
+          res = await s.confirmSend(hash, input.intent_id!, normalizeSpokenPin(input.pin!));
           break;
         case "add_recipient":
           res = await s.addRecipient(hash, input.recipient_name!);

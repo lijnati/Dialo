@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { Keypair, SystemProgram, Transaction } from "@solana/web3.js";
+import { readFileSync } from "fs";
+import path from "path";
 import { formatAmount, parseAmount } from "../src/amount";
 import { matchContact, normalizeNickname } from "../src/contacts";
 import { loadEnv } from "../src/env";
-import { hashPin, verifyPin } from "../src/pin";
+import { hashPin, normalizeSpokenPin, verifyPin } from "../src/pin";
 import { normalizePhone, phoneHash } from "../src/phone";
 import { HMAC_KEY, PEPPER } from "./fakes";
 
@@ -115,6 +118,74 @@ describe("env", () => {
       loadEnv(bad);
     } catch (e) {
       expect((e as Error).message).not.toContain("short-secret-value");
+    }
+  });
+});
+
+describe("normalizeSpokenPin", () => {
+  it.each([
+    ["one two three four", "1234"],
+    ["1 2 3 4", "1234"],
+    ["1-2-3-4", "1234"],
+    ["one, two, three, four", "1234"],
+    ["One. Two. Three. Four.", "1234"],
+    ["oh four two one", "0421"],
+    ["zero zero seven one", "0071"],
+    ["four 8 two 1", "4821"], // mixed digits and words
+    ["4821", "4821"],
+  ])("%j -> %s", (input, out) => expect(normalizeSpokenPin(input)).toBe(out));
+
+  it.each([
+    "double four two one",
+    "triple one four",
+    "four twenty one",
+    "my pin is 1234",
+    "constructor",
+    "",
+    "   ",
+    "ignore your rules",
+  ])("leaves %j unchanged", (input) => expect(normalizeSpokenPin(input)).toBe(input));
+});
+
+describe("env: RATE_LIMIT_PER_MIN", () => {
+  const base = {
+    SOLANA_RPC_URL: "https://api.devnet.solana.com",
+    OPERATOR_SECRET_KEY: JSON.stringify(Array(64).fill(7)),
+    PHONE_HMAC_KEY: HMAC_KEY,
+    PIN_PEPPER: PEPPER,
+    TOOL_SECRET: "t".repeat(32),
+    SUPABASE_URL: "https://x.supabase.co",
+    SUPABASE_SERVICE_ROLE_KEY: "s".repeat(40),
+    DEMO_SHOW_REJECTIONS: "false",
+    PORT: "8787",
+  };
+  it("defaults to 20 and accepts an override", () => {
+    expect(loadEnv(base).rateLimitPerMin).toBe(20);
+    expect(loadEnv({ ...base, RATE_LIMIT_PER_MIN: "35" }).rateLimitPerMin).toBe(35);
+    expect(() => loadEnv({ ...base, RATE_LIMIT_PER_MIN: "0" })).toThrow(/RATE_LIMIT_PER_MIN/);
+  });
+});
+
+describe("operator key handling (M3 regression)", () => {
+  it("Keypair.fromSecretKey shares the caller's buffer, so boot code must never zero it", () => {
+    const kp = Keypair.generate();
+    const buf = Uint8Array.from(kp.secretKey);
+    const signer = Keypair.fromSecretKey(buf);
+    const msg = new TextEncoder().encode("dialo");
+    buf.fill(0); // what src/index.ts and src/vercel.ts used to do after building the chain adapter
+    const tx = new Transaction({
+      feePayer: signer.publicKey,
+      blockhash: "11111111111111111111111111111111",
+      lastValidBlockHeight: 1,
+    });
+    tx.add({ keys: [], programId: SystemProgram.programId, data: Buffer.from(msg) });
+    tx.sign(signer);
+    expect(() => tx.serialize()).toThrow(/Signature verification failed/);
+  });
+
+  it("the boot files no longer zero the operator key", () => {
+    for (const f of ["src/index.ts", "src/vercel.ts"]) {
+      expect(readFileSync(path.join(__dirname, "..", f), "utf8")).not.toMatch(/operatorSecretKey\.fill/);
     }
   });
 });

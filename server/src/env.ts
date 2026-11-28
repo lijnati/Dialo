@@ -28,6 +28,12 @@ const schema = z.object({
     .regex(/^[1-9]\d{0,4}$/, "PORT must be a number from 1 to 65535")
     .transform(Number)
     .refine((p) => p <= 65535, "PORT must be a number from 1 to 65535"),
+  // Per-vault tool calls per minute. Optional; one call uses ~6-8 tool calls.
+  RATE_LIMIT_PER_MIN: z
+    .string()
+    .regex(/^[1-9]\d{0,3}$/, "RATE_LIMIT_PER_MIN must be a number from 1 to 9999")
+    .default("20")
+    .transform(Number),
 });
 
 export interface Env {
@@ -40,6 +46,7 @@ export interface Env {
   supabaseServiceRoleKey: string;
   demoShowRejections: boolean;
   port: number;
+  rateLimitPerMin: number;
 }
 
 /** Validates process env and throws one readable error listing every problem. Never echoes values. */
@@ -60,5 +67,6 @@ export function loadEnv(src: Record<string, string | undefined> = process.env): 
     supabaseServiceRoleKey: e.SUPABASE_SERVICE_ROLE_KEY,
     demoShowRejections: e.DEMO_SHOW_REJECTIONS === "true",
     port: e.PORT,
+    rateLimitPerMin: e.RATE_LIMIT_PER_MIN,
   };
 }

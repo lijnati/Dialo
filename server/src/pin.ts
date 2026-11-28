@@ -20,3 +20,38 @@ export async function verifyPin(pin: string, hashHex: string, saltHex: string, p
   const got = await derive(pin, Buffer.from(saltHex, "hex"), pepper);
   return expected.length === got.length && timingSafeEqual(expected, got);
 }
+
+const SPOKEN_DIGITS: Record<string, string> = {
+  zero: "0",
+  oh: "0",
+  o: "0",
+  one: "1",
+  two: "2",
+  three: "3",
+  four: "4",
+  five: "5",
+  six: "6",
+  seven: "7",
+  eight: "8",
+  nine: "9",
+};
+
+/**
+ * Spoken PIN mode: "one two three four", "1 2 3 4", "1-2-3-4", "one, two, three, four", "oh" -> digits.
+ * Returns the input unchanged if any token is not a single digit or digit word ("double 4" is NOT supported),
+ * so it simply fails verification and counts as a wrong attempt. Never log the input or output.
+ */
+export function normalizeSpokenPin(input: string): string {
+  const tokens = input
+    .toLowerCase()
+    .split(/[\s,.-]+/)
+    .filter((t) => t.length > 0);
+  if (tokens.length === 0) return input;
+  let out = "";
+  for (const t of tokens) {
+    if (/^\d+$/.test(t)) out += t;
+    else if (Object.prototype.hasOwnProperty.call(SPOKEN_DIGITS, t)) out += SPOKEN_DIGITS[t];
+    else return input;
+  }
+  return out;
+}
