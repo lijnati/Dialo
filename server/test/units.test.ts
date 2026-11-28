@@ -6,6 +6,8 @@ import { formatAmount, parseAmount } from "../src/amount";
 import { matchContact, normalizeNickname } from "../src/contacts";
 import { loadEnv } from "../src/env";
 import { hashPin, normalizeSpokenPin, verifyPin } from "../src/pin";
+import { clockUnixTimestamp } from "../src/solana";
+import { DEFAULT_POLL_MS } from "../src/service";
 import { normalizePhone, phoneHash } from "../src/phone";
 import { HMAC_KEY, PEPPER } from "./fakes";
 
@@ -188,4 +190,23 @@ describe("operator key handling (M3 regression)", () => {
       expect(readFileSync(path.join(__dirname, "..", f), "utf8")).not.toMatch(/operatorSecretKey\.fill/);
     }
   });
+});
+
+describe("clockUnixTimestamp (chain time from the Clock sysvar, M5)", () => {
+  it("reads unix_timestamp at offset 32 of the Clock sysvar", () => {
+    const data = Buffer.alloc(40);
+    data.writeBigUInt64LE(527208968n, 0); // slot
+    data.writeBigInt64LE(1795860000n, 8); // epoch_start_timestamp
+    data.writeBigUInt64LE(1100n, 16); // epoch
+    data.writeBigUInt64LE(1101n, 24); // leader_schedule_epoch
+    data.writeBigInt64LE(1795864445n, 32); // unix_timestamp
+    expect(clockUnixTimestamp(data)).toBe(1795864445);
+  });
+  it("rejects a buffer that is not a Clock", () => {
+    expect(() => clockUnixTimestamp(Buffer.alloc(16))).toThrow();
+  });
+});
+
+describe("confirmation polling (M5 part F)", () => {
+  it("polls every 250 ms by default", () => expect(DEFAULT_POLL_MS).toBe(250));
 });

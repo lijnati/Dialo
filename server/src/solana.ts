@@ -12,6 +12,7 @@ import {
   LAMPORTS_PER_SOL,
   PublicKey,
   SendTransactionError,
+  SYSVAR_CLOCK_PUBKEY,
   Transaction,
   VersionedTransaction,
   type TransactionError,
@@ -39,6 +40,12 @@ export function programErrorFrom(err: TransactionError | null): ProgramError | n
   const known = IDL.errors.find((e) => e.code === code);
   if (known) return { code, name: known.name };
   return { code, name: code === TOKEN_INSUFFICIENT_FUNDS ? "InsufficientFunds" : `Custom${code}` };
+}
+
+/** Clock sysvar layout: slot u64, epoch_start_timestamp i64, epoch u64, leader_schedule_epoch u64, unix_timestamp i64. */
+export function clockUnixTimestamp(data: Uint8Array): number {
+  if (data.length < 40) throw new Error("not a Clock sysvar account");
+  return Number(Buffer.from(data.buffer, data.byteOffset, data.byteLength).readBigInt64LE(32));
 }
 
 const isFeePayerProblem = (err: unknown) =>
@@ -102,10 +109,15 @@ export class SolanaChain implements ChainPort {
     return info ? BigInt(info.value.amount) : 0n;
   }
 
+  /**
+   * The program's own clock (Clock sysvar unix_timestamp): what activates_at and the cap window use.
+   * getBlockTime(latest slot) failed on some RPCs with "Block not available for slot" (M5, Helius).
+   */
   async chainTime(): Promise<number> {
     return this.read(async () => {
-      const t = await this.conn.getBlockTime(await this.conn.getSlot("confirmed"));
-      return t ?? Math.floor(Date.now() / 1000);
+      const info = await this.conn.getAccountInfo(SYSVAR_CLOCK_PUBKEY, "confirmed");
+      if (!info) throw new Error("Clock sysvar not available");
+      return clockUnixTimestamp(info.data);
     });
   }
 

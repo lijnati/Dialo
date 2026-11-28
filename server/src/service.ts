@@ -36,6 +36,8 @@ const fail = (code: string, say: string, data?: Record<string, unknown>): ToolRe
   data,
 });
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** Confirmation poll interval. 250 ms (was 500) cuts the confirm-to-feed-row delay; one getSignatureStatus per poll. */
+export const DEFAULT_POLL_MS = 250;
 
 export const explorerTx = (sig: string) => `https://explorer.solana.com/tx/${sig}?cluster=devnet`;
 export const shortWallet = (w: string) => `${w.slice(0, 4)}…${w.slice(-4)}`;
@@ -290,7 +292,7 @@ export class DialoService {
       } catch (e) {
         this.d.log.warn({ intent: intent.id, err: (e as Error).message }, "status poll failed");
       }
-      await sleep(this.d.pollMs ?? 500);
+      await sleep(this.d.pollMs ?? DEFAULT_POLL_MS);
     }
     return this.processing();
   }
