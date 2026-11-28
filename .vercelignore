@@ -1,0 +1,11 @@
+# Vercel project root directory is server/. Upload only server/ and the read-only IDL.
+# Never upload keys, .env files or build artifacts.
+/*
+!/server
+!/idl
+/server/node_modules
+/server/dist
+/server/test
+/server/.env
+/server/.env.*
+**/*keypair*.json

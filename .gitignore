@@ -9,3 +9,7 @@ test-ledger/
 *.keypair.json
 **/*-keypair.json
 .DS_Store
+
+.vercel
+.env*
+!.env.example
