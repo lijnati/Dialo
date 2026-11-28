@@ -1,0 +1,642 @@
+{
+  "label": "run-b-warm",
+  "server": "https://dialo-blush.vercel.app",
+  "started": "2026-11-28T11:20:40.044Z",
+  "finished": "2026-11-28T11:26:21.335Z",
+  "passed": 10,
+  "total": 10,
+  "summary": [
+    {
+      "tool": "get_balance",
+      "n": 10,
+      "median_ms": 737,
+      "p95_ms": 903,
+      "max_ms": 903
+    },
+    {
+      "tool": "prepare_send",
+      "n": 20,
+      "median_ms": 752,
+      "p95_ms": 1244,
+      "max_ms": 1408
+    },
+    {
+      "tool": "confirm_send",
+      "n": 20,
+      "median_ms": 2573,
+      "p95_ms": 3631,
+      "max_ms": 5409
+    },
+    {
+      "tool": "add_recipient",
+      "n": 10,
+      "median_ms": 2142,
+      "p95_ms": 3368,
+      "max_ms": 3368
+    }
+  ],
+  "results": [
+    {
+      "cycle": 1,
+      "vault": "BzZ1…7nGd",
+      "pass": true,
+      "failures": []
+    },
+    {
+      "cycle": 2,
+      "vault": "G5m7…aDJy",
+      "pass": true,
+      "failures": []
+    },
+    {
+      "cycle": 3,
+      "vault": "ETi4…PPgH",
+      "pass": true,
+      "failures": []
+    },
+    {
+      "cycle": 4,
+      "vault": "HYhL…MUqU",
+      "pass": true,
+      "failures": []
+    },
+    {
+      "cycle": 5,
+      "vault": "8kDZ…uarX",
+      "pass": true,
+      "failures": []
+    },
+    {
+      "cycle": 6,
+      "vault": "7AT4…v6aj",
+      "pass": true,
+      "failures": []
+    },
+    {
+      "cycle": 7,
+      "vault": "62k7…vpHR",
+      "pass": true,
+      "failures": []
+    },
+    {
+      "cycle": 8,
+      "vault": "FRf4…SPRh",
+      "pass": true,
+      "failures": []
+    },
+    {
+      "cycle": 9,
+      "vault": "5jZ1…UwdS",
+      "pass": true,
+      "failures": []
+    },
+    {
+      "cycle": 10,
+      "vault": "7DBK…py89",
+      "pass": true,
+      "failures": []
+    }
+  ],
+  "calls": [
+    {
+      "cycle": 1,
+      "step": "balance",
+      "tool": "get_balance",
+      "http": 200,
+      "code": "balance",
+      "ms": 737,
+      "flag": null
+    },
+    {
+      "cycle": 1,
+      "step": "send5",
+      "tool": "prepare_send",
+      "http": 200,
+      "code": "confirm_required",
+      "ms": 592,
+      "flag": null
+    },
+    {
+      "cycle": 1,
+      "step": "send5",
+      "tool": "confirm_send",
+      "http": 200,
+      "code": "sent",
+      "ms": 2583,
+      "flag": null
+    },
+    {
+      "cycle": 1,
+      "step": "overcap",
+      "tool": "prepare_send",
+      "http": 200,
+      "code": "confirm_required",
+      "ms": 909,
+      "flag": null
+    },
+    {
+      "cycle": 1,
+      "step": "overcap",
+      "tool": "confirm_send",
+      "http": 200,
+      "code": "daily_limit_reached",
+      "ms": 2281,
+      "flag": null
+    },
+    {
+      "cycle": 1,
+      "step": "add",
+      "tool": "add_recipient",
+      "http": 200,
+      "code": "recipient_pending",
+      "ms": 1878,
+      "flag": null
+    },
+    {
+      "cycle": 2,
+      "step": "balance",
+      "tool": "get_balance",
+      "http": 200,
+      "code": "balance",
+      "ms": 903,
+      "flag": null
+    },
+    {
+      "cycle": 2,
+      "step": "send5",
+      "tool": "prepare_send",
+      "http": 200,
+      "code": "confirm_required",
+      "ms": 1244,
+      "flag": null
+    },
+    {
+      "cycle": 2,
+      "step": "send5",
+      "tool": "confirm_send",
+      "http": 200,
+      "code": "sent",
+      "ms": 2780,
+      "flag": null
+    },
+    {
+      "cycle": 2,
+      "step": "overcap",
+      "tool": "prepare_send",
+      "http": 200,
+      "code": "confirm_required",
+      "ms": 955,
+      "flag": null
+    },
+    {
+      "cycle": 2,
+      "step": "overcap",
+      "tool": "confirm_send",
+      "http": 200,
+      "code": "daily_limit_reached",
+      "ms": 2270,
+      "flag": null
+    },
+    {
+      "cycle": 2,
+      "step": "add",
+      "tool": "add_recipient",
+      "http": 200,
+      "code": "recipient_pending",
+      "ms": 2006,
+      "flag": null
+    },
+    {
+      "cycle": 3,
+      "step": "balance",
+      "tool": "get_balance",
+      "http": 200,
+      "code": "balance",
+      "ms": 519,
+      "flag": null
+    },
+    {
+      "cycle": 3,
+      "step": "send5",
+      "tool": "prepare_send",
+      "http": 200,
+      "code": "confirm_required",
+      "ms": 752,
+      "flag": null
+    },
+    {
+      "cycle": 3,
+      "step": "send5",
+      "tool": "confirm_send",
+      "http": 200,
+      "code": "sent",
+      "ms": 2537,
+      "flag": null
+    },
+    {
+      "cycle": 3,
+      "step": "overcap",
+      "tool": "prepare_send",
+      "http": 200,
+      "code": "confirm_required",
+      "ms": 1152,
+      "flag": null
+    },
+    {
+      "cycle": 3,
+      "step": "overcap",
+      "tool": "confirm_send",
+      "http": 200,
+      "code": "daily_limit_reached",
+      "ms": 5409,
+      "flag": null
+    },
+    {
+      "cycle": 3,
+      "step": "add",
+      "tool": "add_recipient",
+      "http": 200,
+      "code": "recipient_pending",
+      "ms": 3368,
+      "flag": null
+    },
+    {
+      "cycle": 4,
+      "step": "balance",
+      "tool": "get_balance",
+      "http": 200,
+      "code": "balance",
+      "ms": 862,
+      "flag": null
+    },
+    {
+      "cycle": 4,
+      "step": "send5",
+      "tool": "prepare_send",
+      "http": 200,
+      "code": "confirm_required",
+      "ms": 739,
+      "flag": null
+    },
+    {
+      "cycle": 4,
+      "step": "send5",
+      "tool": "confirm_send",
+      "http": 200,
+      "code": "sent",
+      "ms": 3631,
+      "flag": null
+    },
+    {
+      "cycle": 4,
+      "step": "overcap",
+      "tool": "prepare_send",
+      "http": 200,
+      "code": "confirm_required",
+      "ms": 669,
+      "flag": null
+    },
+    {
+      "cycle": 4,
+      "step": "overcap",
+      "tool": "confirm_send",
+      "http": 200,
+      "code": "daily_limit_reached",
+      "ms": 2780,
+      "flag": null
+    },
+    {
+      "cycle": 4,
+      "step": "add",
+      "tool": "add_recipient",
+      "http": 200,
+      "code": "recipient_pending",
+      "ms": 2230,
+      "flag": null
+    },
+    {
+      "cycle": 5,
+      "step": "balance",
+      "tool": "get_balance",
+      "http": 200,
+      "code": "balance",
+      "ms": 761,
+      "flag": null
+    },
+    {
+      "cycle": 5,
+      "step": "send5",
+      "tool": "prepare_send",
+      "http": 200,
+      "code": "confirm_required",
+      "ms": 1408,
+      "flag": null
+    },
+    {
+      "cycle": 5,
+      "step": "send5",
+      "tool": "confirm_send",
+      "http": 200,
+      "code": "sent",
+      "ms": 3605,
+      "flag": null
+    },
+    {
+      "cycle": 5,
+      "step": "overcap",
+      "tool": "prepare_send",
+      "http": 200,
+      "code": "confirm_required",
+      "ms": 1166,
+      "flag": null
+    },
+    {
+      "cycle": 5,
+      "step": "overcap",
+      "tool": "confirm_send",
+      "http": 200,
+      "code": "daily_limit_reached",
+      "ms": 3169,
+      "flag": null
+    },
+    {
+      "cycle": 5,
+      "step": "add",
+      "tool": "add_recipient",
+      "http": 200,
+      "code": "recipient_pending",
+      "ms": 2373,
+      "flag": null
+    },
+    {
+      "cycle": 6,
+      "step": "balance",
+      "tool": "get_balance",
+      "http": 200,
+      "code": "balance",
+      "ms": 586,
+      "flag": null
+    },
+    {
+      "cycle": 6,
+      "step": "send5",
+      "tool": "prepare_send",
+      "http": 200,
+      "code": "confirm_required",
+      "ms": 592,
+      "flag": null
+    },
+    {
+      "cycle": 6,
+      "step": "send5",
+      "tool": "confirm_send",
+      "http": 200,
+      "code": "sent",
+      "ms": 2123,
+      "flag": null
+    },
+    {
+      "cycle": 6,
+      "step": "overcap",
+      "tool": "prepare_send",
+      "http": 200,
+      "code": "confirm_required",
+      "ms": 563,
+      "flag": null
+    },
+    {
+      "cycle": 6,
+      "step": "overcap",
+      "tool": "confirm_send",
+      "http": 200,
+      "code": "daily_limit_reached",
+      "ms": 2449,
+      "flag": null
+    },
+    {
+      "cycle": 6,
+      "step": "add",
+      "tool": "add_recipient",
+      "http": 200,
+      "code": "recipient_pending",
+      "ms": 2652,
+      "flag": null
+    },
+    {
+      "cycle": 7,
+      "step": "balance",
+      "tool": "get_balance",
+      "http": 200,
+      "code": "balance",
+      "ms": 688,
+      "flag": null
+    },
+    {
+      "cycle": 7,
+      "step": "send5",
+      "tool": "prepare_send",
+      "http": 200,
+      "code": "confirm_required",
+      "ms": 654,
+      "flag": null
+    },
+    {
+      "cycle": 7,
+      "step": "send5",
+      "tool": "confirm_send",
+      "http": 200,
+      "code": "sent",
+      "ms": 2435,
+      "flag": null
+    },
+    {
+      "cycle": 7,
+      "step": "overcap",
+      "tool": "prepare_send",
+      "http": 200,
+      "code": "confirm_required",
+      "ms": 594,
+      "flag": null
+    },
+    {
+      "cycle": 7,
+      "step": "overcap",
+      "tool": "confirm_send",
+      "http": 200,
+      "code": "daily_limit_reached",
+      "ms": 2352,
+      "flag": null
+    },
+    {
+      "cycle": 7,
+      "step": "add",
+      "tool": "add_recipient",
+      "http": 200,
+      "code": "recipient_pending",
+      "ms": 1911,
+      "flag": null
+    },
+    {
+      "cycle": 8,
+      "step": "balance",
+      "tool": "get_balance",
+      "http": 200,
+      "code": "balance",
+      "ms": 744,
+      "flag": null
+    },
+    {
+      "cycle": 8,
+      "step": "send5",
+      "tool": "prepare_send",
+      "http": 200,
+      "code": "confirm_required",
+      "ms": 947,
+      "flag": null
+    },
+    {
+      "cycle": 8,
+      "step": "send5",
+      "tool": "confirm_send",
+      "http": 200,
+      "code": "sent",
+      "ms": 2150,
+      "flag": null
+    },
+    {
+      "cycle": 8,
+      "step": "overcap",
+      "tool": "prepare_send",
+      "http": 200,
+      "code": "confirm_required",
+      "ms": 763,
+      "flag": null
+    },
+    {
+      "cycle": 8,
+      "step": "overcap",
+      "tool": "confirm_send",
+      "http": 200,
+      "code": "daily_limit_reached",
+      "ms": 3161,
+      "flag": null
+    },
+    {
+      "cycle": 8,
+      "step": "add",
+      "tool": "add_recipient",
+      "http": 200,
+      "code": "recipient_pending",
+      "ms": 2630,
+      "flag": null
+    },
+    {
+      "cycle": 9,
+      "step": "balance",
+      "tool": "get_balance",
+      "http": 200,
+      "code": "balance",
+      "ms": 813,
+      "flag": null
+    },
+    {
+      "cycle": 9,
+      "step": "send5",
+      "tool": "prepare_send",
+      "http": 200,
+      "code": "confirm_required",
+      "ms": 954,
+      "flag": null
+    },
+    {
+      "cycle": 9,
+      "step": "send5",
+      "tool": "confirm_send",
+      "http": 200,
+      "code": "sent",
+      "ms": 3136,
+      "flag": null
+    },
+    {
+      "cycle": 9,
+      "step": "overcap",
+      "tool": "prepare_send",
+      "http": 200,
+      "code": "confirm_required",
+      "ms": 856,
+      "flag": null
+    },
+    {
+      "cycle": 9,
+      "step": "overcap",
+      "tool": "confirm_send",
+      "http": 200,
+      "code": "daily_limit_reached",
+      "ms": 2412,
+      "flag": null
+    },
+    {
+      "cycle": 9,
+      "step": "add",
+      "tool": "add_recipient",
+      "http": 200,
+      "code": "recipient_pending",
+      "ms": 1987,
+      "flag": null
+    },
+    {
+      "cycle": 10,
+      "step": "balance",
+      "tool": "get_balance",
+      "http": 200,
+      "code": "balance",
+      "ms": 659,
+      "flag": null
+    },
+    {
+      "cycle": 10,
+      "step": "send5",
+      "tool": "prepare_send",
+      "http": 200,
+      "code": "confirm_required",
+      "ms": 608,
+      "flag": null
+    },
+    {
+      "cycle": 10,
+      "step": "send5",
+      "tool": "confirm_send",
+      "http": 200,
+      "code": "sent",
+      "ms": 2820,
+      "flag": null
+    },
+    {
+      "cycle": 10,
+      "step": "overcap",
+      "tool": "prepare_send",
+      "http": 200,
+      "code": "confirm_required",
+      "ms": 576,
+      "flag": null
+    },
+    {
+      "cycle": 10,
+      "step": "overcap",
+      "tool": "confirm_send",
+      "http": 200,
+      "code": "daily_limit_reached",
+      "ms": 2573,
+      "flag": null
+    },
+    {
+      "cycle": 10,
+      "step": "add",
+      "tool": "add_recipient",
+      "http": 200,
+      "code": "recipient_pending",
+      "ms": 2142,
+      "flag": null
+    }
+  ]
+}

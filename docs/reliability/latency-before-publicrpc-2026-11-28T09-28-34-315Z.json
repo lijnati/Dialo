@@ -1,0 +1,581 @@
+{
+  "label": "latency-before-publicrpc",
+  "server": "https://dialo-blush.vercel.app",
+  "started": "2026-11-28T09:28:34.315Z",
+  "finished": "2026-11-28T09:32:54.053Z",
+  "passed": 1,
+  "total": 1,
+  "summary": [
+    {
+      "tool": "get_balance",
+      "n": 20,
+      "median_ms": 199,
+      "p95_ms": 554,
+      "max_ms": 3591
+    },
+    {
+      "tool": "prepare_send",
+      "n": 20,
+      "median_ms": 256,
+      "p95_ms": 378,
+      "max_ms": 446
+    },
+    {
+      "tool": "confirm_send",
+      "n": 20,
+      "median_ms": 1737,
+      "p95_ms": 2159,
+      "max_ms": 2194
+    }
+  ],
+  "results": [
+    {
+      "cycle": 0,
+      "vault": "BWPy…W7mD",
+      "pass": true,
+      "failures": []
+    }
+  ],
+  "calls": [
+    {
+      "cycle": 1,
+      "step": "lat",
+      "tool": "get_balance",
+      "http": 200,
+      "code": "balance",
+      "ms": 3591,
+      "flag": null
+    },
+    {
+      "cycle": 1,
+      "step": "lat",
+      "tool": "prepare_send",
+      "http": 200,
+      "code": "confirm_required",
+      "ms": 446,
+      "flag": null
+    },
+    {
+      "cycle": 1,
+      "step": "lat",
+      "tool": "confirm_send",
+      "http": 200,
+      "code": "sent",
+      "ms": 2159,
+      "flag": null
+    },
+    {
+      "cycle": 2,
+      "step": "lat",
+      "tool": "get_balance",
+      "http": 200,
+      "code": "balance",
+      "ms": 172,
+      "flag": null
+    },
+    {
+      "cycle": 2,
+      "step": "lat",
+      "tool": "prepare_send",
+      "http": 200,
+      "code": "confirm_required",
+      "ms": 228,
+      "flag": null
+    },
+    {
+      "cycle": 2,
+      "step": "lat",
+      "tool": "confirm_send",
+      "http": 200,
+      "code": "sent",
+      "ms": 1249,
+      "flag": null
+    },
+    {
+      "cycle": 3,
+      "step": "lat",
+      "tool": "get_balance",
+      "http": 200,
+      "code": "balance",
+      "ms": 194,
+      "flag": null
+    },
+    {
+      "cycle": 3,
+      "step": "lat",
+      "tool": "prepare_send",
+      "http": 200,
+      "code": "confirm_required",
+      "ms": 240,
+      "flag": null
+    },
+    {
+      "cycle": 3,
+      "step": "lat",
+      "tool": "confirm_send",
+      "http": 200,
+      "code": "sent",
+      "ms": 1606,
+      "flag": null
+    },
+    {
+      "cycle": 4,
+      "step": "lat",
+      "tool": "get_balance",
+      "http": 200,
+      "code": "balance",
+      "ms": 233,
+      "flag": null
+    },
+    {
+      "cycle": 4,
+      "step": "lat",
+      "tool": "prepare_send",
+      "http": 200,
+      "code": "confirm_required",
+      "ms": 252,
+      "flag": null
+    },
+    {
+      "cycle": 4,
+      "step": "lat",
+      "tool": "confirm_send",
+      "http": 200,
+      "code": "sent",
+      "ms": 1737,
+      "flag": null
+    },
+    {
+      "cycle": 5,
+      "step": "lat",
+      "tool": "get_balance",
+      "http": 200,
+      "code": "balance",
+      "ms": 201,
+      "flag": null
+    },
+    {
+      "cycle": 5,
+      "step": "lat",
+      "tool": "prepare_send",
+      "http": 200,
+      "code": "confirm_required",
+      "ms": 258,
+      "flag": null
+    },
+    {
+      "cycle": 5,
+      "step": "lat",
+      "tool": "confirm_send",
+      "http": 200,
+      "code": "sent",
+      "ms": 1792,
+      "flag": null
+    },
+    {
+      "cycle": 6,
+      "step": "lat",
+      "tool": "get_balance",
+      "http": 200,
+      "code": "balance",
+      "ms": 209,
+      "flag": null
+    },
+    {
+      "cycle": 6,
+      "step": "lat",
+      "tool": "prepare_send",
+      "http": 200,
+      "code": "confirm_required",
+      "ms": 230,
+      "flag": null
+    },
+    {
+      "cycle": 6,
+      "step": "lat",
+      "tool": "confirm_send",
+      "http": 200,
+      "code": "sent",
+      "ms": 1246,
+      "flag": null
+    },
+    {
+      "cycle": 7,
+      "step": "lat",
+      "tool": "get_balance",
+      "http": 200,
+      "code": "balance",
+      "ms": 175,
+      "flag": null
+    },
+    {
+      "cycle": 7,
+      "step": "lat",
+      "tool": "prepare_send",
+      "http": 200,
+      "code": "confirm_required",
+      "ms": 256,
+      "flag": null
+    },
+    {
+      "cycle": 7,
+      "step": "lat",
+      "tool": "confirm_send",
+      "http": 200,
+      "code": "sent",
+      "ms": 1740,
+      "flag": null
+    },
+    {
+      "cycle": 8,
+      "step": "lat",
+      "tool": "get_balance",
+      "http": 200,
+      "code": "balance",
+      "ms": 199,
+      "flag": null
+    },
+    {
+      "cycle": 8,
+      "step": "lat",
+      "tool": "prepare_send",
+      "http": 200,
+      "code": "confirm_required",
+      "ms": 267,
+      "flag": null
+    },
+    {
+      "cycle": 8,
+      "step": "lat",
+      "tool": "confirm_send",
+      "http": 200,
+      "code": "sent",
+      "ms": 1891,
+      "flag": null
+    },
+    {
+      "cycle": 9,
+      "step": "lat",
+      "tool": "get_balance",
+      "http": 200,
+      "code": "balance",
+      "ms": 554,
+      "flag": null
+    },
+    {
+      "cycle": 9,
+      "step": "lat",
+      "tool": "prepare_send",
+      "http": 200,
+      "code": "confirm_required",
+      "ms": 252,
+      "flag": null
+    },
+    {
+      "cycle": 9,
+      "step": "lat",
+      "tool": "confirm_send",
+      "http": 200,
+      "code": "sent",
+      "ms": 1772,
+      "flag": null
+    },
+    {
+      "cycle": 10,
+      "step": "lat",
+      "tool": "get_balance",
+      "http": 200,
+      "code": "balance",
+      "ms": 194,
+      "flag": null
+    },
+    {
+      "cycle": 10,
+      "step": "lat",
+      "tool": "prepare_send",
+      "http": 200,
+      "code": "confirm_required",
+      "ms": 270,
+      "flag": null
+    },
+    {
+      "cycle": 10,
+      "step": "lat",
+      "tool": "confirm_send",
+      "http": 200,
+      "code": "sent",
+      "ms": 1825,
+      "flag": null
+    },
+    {
+      "cycle": 11,
+      "step": "lat",
+      "tool": "get_balance",
+      "http": 200,
+      "code": "balance",
+      "ms": 199,
+      "flag": null
+    },
+    {
+      "cycle": 11,
+      "step": "lat",
+      "tool": "prepare_send",
+      "http": 200,
+      "code": "confirm_required",
+      "ms": 378,
+      "flag": null
+    },
+    {
+      "cycle": 11,
+      "step": "lat",
+      "tool": "confirm_send",
+      "http": 200,
+      "code": "sent",
+      "ms": 2194,
+      "flag": null
+    },
+    {
+      "cycle": 12,
+      "step": "lat",
+      "tool": "get_balance",
+      "http": 200,
+      "code": "balance",
+      "ms": 322,
+      "flag": null
+    },
+    {
+      "cycle": 12,
+      "step": "lat",
+      "tool": "prepare_send",
+      "http": 200,
+      "code": "confirm_required",
+      "ms": 264,
+      "flag": null
+    },
+    {
+      "cycle": 12,
+      "step": "lat",
+      "tool": "confirm_send",
+      "http": 200,
+      "code": "sent",
+      "ms": 1763,
+      "flag": null
+    },
+    {
+      "cycle": 13,
+      "step": "lat",
+      "tool": "get_balance",
+      "http": 200,
+      "code": "balance",
+      "ms": 188,
+      "flag": null
+    },
+    {
+      "cycle": 13,
+      "step": "lat",
+      "tool": "prepare_send",
+      "http": 200,
+      "code": "confirm_required",
+      "ms": 270,
+      "flag": null
+    },
+    {
+      "cycle": 13,
+      "step": "lat",
+      "tool": "confirm_send",
+      "http": 200,
+      "code": "sent",
+      "ms": 1799,
+      "flag": null
+    },
+    {
+      "cycle": 14,
+      "step": "lat",
+      "tool": "get_balance",
+      "http": 200,
+      "code": "balance",
+      "ms": 214,
+      "flag": null
+    },
+    {
+      "cycle": 14,
+      "step": "lat",
+      "tool": "prepare_send",
+      "http": 200,
+      "code": "confirm_required",
+      "ms": 355,
+      "flag": null
+    },
+    {
+      "cycle": 14,
+      "step": "lat",
+      "tool": "confirm_send",
+      "http": 200,
+      "code": "sent",
+      "ms": 1740,
+      "flag": null
+    },
+    {
+      "cycle": 15,
+      "step": "lat",
+      "tool": "get_balance",
+      "http": 200,
+      "code": "balance",
+      "ms": 175,
+      "flag": null
+    },
+    {
+      "cycle": 15,
+      "step": "lat",
+      "tool": "prepare_send",
+      "http": 200,
+      "code": "confirm_required",
+      "ms": 267,
+      "flag": null
+    },
+    {
+      "cycle": 15,
+      "step": "lat",
+      "tool": "confirm_send",
+      "http": 200,
+      "code": "sent",
+      "ms": 1474,
+      "flag": null
+    },
+    {
+      "cycle": 16,
+      "step": "lat",
+      "tool": "get_balance",
+      "http": 200,
+      "code": "balance",
+      "ms": 205,
+      "flag": null
+    },
+    {
+      "cycle": 16,
+      "step": "lat",
+      "tool": "prepare_send",
+      "http": 200,
+      "code": "confirm_required",
+      "ms": 269,
+      "flag": null
+    },
+    {
+      "cycle": 16,
+      "step": "lat",
+      "tool": "confirm_send",
+      "http": 200,
+      "code": "sent",
+      "ms": 1709,
+      "flag": null
+    },
+    {
+      "cycle": 17,
+      "step": "lat",
+      "tool": "get_balance",
+      "http": 200,
+      "code": "balance",
+      "ms": 189,
+      "flag": null
+    },
+    {
+      "cycle": 17,
+      "step": "lat",
+      "tool": "prepare_send",
+      "http": 200,
+      "code": "confirm_required",
+      "ms": 233,
+      "flag": null
+    },
+    {
+      "cycle": 17,
+      "step": "lat",
+      "tool": "confirm_send",
+      "http": 200,
+      "code": "sent",
+      "ms": 1283,
+      "flag": null
+    },
+    {
+      "cycle": 18,
+      "step": "lat",
+      "tool": "get_balance",
+      "http": 200,
+      "code": "balance",
+      "ms": 187,
+      "flag": null
+    },
+    {
+      "cycle": 18,
+      "step": "lat",
+      "tool": "prepare_send",
+      "http": 200,
+      "code": "confirm_required",
+      "ms": 238,
+      "flag": null
+    },
+    {
+      "cycle": 18,
+      "step": "lat",
+      "tool": "confirm_send",
+      "http": 200,
+      "code": "sent",
+      "ms": 1667,
+      "flag": null
+    },
+    {
+      "cycle": 19,
+      "step": "lat",
+      "tool": "get_balance",
+      "http": 200,
+      "code": "balance",
+      "ms": 183,
+      "flag": null
+    },
+    {
+      "cycle": 19,
+      "step": "lat",
+      "tool": "prepare_send",
+      "http": 200,
+      "code": "confirm_required",
+      "ms": 239,
+      "flag": null
+    },
+    {
+      "cycle": 19,
+      "step": "lat",
+      "tool": "confirm_send",
+      "http": 200,
+      "code": "sent",
+      "ms": 1255,
+      "flag": null
+    },
+    {
+      "cycle": 20,
+      "step": "lat",
+      "tool": "get_balance",
+      "http": 200,
+      "code": "balance",
+      "ms": 519,
+      "flag": null
+    },
+    {
+      "cycle": 20,
+      "step": "lat",
+      "tool": "prepare_send",
+      "http": 200,
+      "code": "confirm_required",
+      "ms": 238,
+      "flag": null
+    },
+    {
+      "cycle": 20,
+      "step": "lat",
+      "tool": "confirm_send",
+      "http": 200,
+      "code": "sent",
+      "ms": 1609,
+      "flag": null
+    }
+  ]
+}
