@@ -11,7 +11,7 @@ failure-state and real-event checks were not completed on the final code (sectio
 
 | File | Change |
 |---|---|
-| `web/app/page.tsx` | new landing page: frosted pill nav, highland hero with call card and phone sprite, proof strip, how it works (3 step cards), live, "the program says no", what is real, FAQ (6), closing band, footer |
+| `web/app/page.tsx` | new landing page: frosted pill nav, highland hero with call card and phone sprite, proof strip, how it works (3 step cards), live, "the program says no", what is real, FAQ (7, including "What is Dialo?", added after submission), closing band, footer |
 | `web/app/live/page.tsx` | new full-screen `/live` route: same `LiveDashboard`, small lockup, devnet pill |
 | `web/app/globals.css` | Pixel Meadow tokens plus `--danger`, `--danger-surface`, `--live`, `--pending` (`--pending-ink`); all section and dashboard styles |
 | `web/app/layout.tsx` | DM Sans, Instrument Serif italic and Geist Mono via `next/font` (`display: swap`; serif and mono not preloaded); light theme color |
