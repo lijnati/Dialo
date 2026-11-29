@@ -153,18 +153,23 @@ golden-path run update `/live`.
 
 ## Appendix: call video
 
-- **`docs/m4c/dialo-real-call.mp4`:** 1:42, 1920x1080, 30 fps, AAC audio, 21 MB. It is the M3 live call (`dialo-talk.aac`)
-  **edited for length**:
+- **Submitted video:** `docs/m4c/dialo-demo-final.mp4`, uploaded as https://youtu.be/fvQaSvxsBVE. 1:42, 1920x1080,
+  30 fps, AAC audio, 22 MB. It is the M3 live call (`dialo-talk.aac`) **edited for length**:
   - Cut: the repeated "Abebe, Chaltu" menu loop (85.5 to 118.6 s of the recording, about 33 s).
   - Shortened: pauses over 2 s, down to 0.8 s (1.6 s while the PIN is typed).
-  - The call clock in the video shows the real call time, so the jumps are visible, and the footer says the call is
-    edited. The 145 s recording became 89 s.
-- **`docs/m4c/dialo-real-call-full.mp4`:** the uncut version (2:38, 26 MB).
+  - The 145 s recording became 89 s. The call clock in the video shows the real call time, so the jumps are visible.
+    The footer reads "Real call recorded 28 Nov 2026. The PIN is hidden." It does not mention the edit; the YouTube
+    description does ("Edited for length").
+  - Audio: dynamic normalization lifts the quieter agent voice (a quiet agent line went from -33.9 to -15.3 dB; whole
+    video mean -15.6 dB, peak -0.3 dB).
+- **Earlier exports:** `dialo-real-call.mp4` (same cut, original levels, footer mentioned the edit),
+  `dialo-real-call-louder.mp4` (louder, old footer) and `dialo-real-call-full.mp4` (uncut, 2:38).
 - **Captions:** from the ElevenLabs transcript (PIN redacted). The transcript timestamps drift 3 to 5 s from the
   recording, so each line was placed on its own speech block (your voice is the loud track).
 - **Side panel:** what happened on chain, with signatures from `docs/M3-REPORT.md`.
-- **Audio:** your recording, plus a quiet synthesized pad (mean -30 dB, peak -6 dB).
+- **Audio:** your recording, plus a quiet synthesized pad.
 - **Contact sheet:** `call-video-sheet.png`.
 - **How it was made:** with the product-film skill, exported in 15 s chunks because a single long capture stalled
   twice. ffmpeg came from `ffmpeg-static` in a scratch folder.
-- The videos are not meant for git; upload one and set `NEXT_PUBLIC_VIDEO_URL`.
+- The videos are not in git (`docs/m4c/*.mp4` is ignored). `NEXT_PUBLIC_VIDEO_URL` is set to the YouTube link in
+  production and preview.
