@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type KeyboardEvent } from "react";
 import { config, configProblems } from "@/lib/config";
 import {
   capMeter,
@@ -13,13 +13,17 @@ import {
   type FeedItem,
 } from "@/lib/format";
 import { useChain, useFeed, useNow, type ChainStatus, type FeedMode } from "./hooks";
+import { PixelArt, type SpriteName } from "./pixel/PixelArt";
+import { filledSegments } from "./pixel/segments";
+
+const SEGMENTS = 20;
 
 export default function Dashboard() {
   const problems = configProblems();
   if (problems.length) {
     return (
       <Shell chain="loading" feed="paused">
-        <p className="card p-6">Dashboard is not configured: {problems.join(", ")}.</p>
+        <p className="dcard">Dashboard is not configured: {problems.join(", ")}.</p>
       </Shell>
     );
   }
@@ -40,15 +44,23 @@ function Live() {
   // Rows present at first full load are history; anything after gets the arrival highlight.
   const [historyIds, setHistoryIds] = useState<ReadonlySet<number> | null>(null);
   const ready = feed.loaded && snap !== null;
+  const [tab, setTab] = useState<Tab>("wallet"); // tabs show below 1024 px; on desktop both panels show side by side
   if (ready && historyIds === null) setHistoryIds(new Set(feed.rows.map((r) => r.id))); // set-once during render
 
   return (
     <Shell chain={chain.status} feed={feed.mode}>
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <WalletCard status={chain.status} snap={snap} now={now} />
-        <section aria-labelledby="feed-h" className="card flex flex-col p-5 sm:p-6">
+      <Tabs tab={tab} setTab={setTab} />
+      <div className="dgrid">
+        <WalletCard status={chain.status} snap={snap} now={now} active={tab === "wallet"} />
+        <section
+          aria-labelledby="feed-h"
+          id="panel-activity"
+          role="tabpanel"
+          data-active={tab === "activity"}
+          className="dcard flex flex-col"
+        >
           <div className="flex items-baseline justify-between gap-3">
-            <h3 id="feed-h" className="text-lg font-semibold tracking-tight">
+            <h3 id="feed-h" className="h3">
               Activity
             </h3>
             <FeedBadge mode={feed.mode} />
@@ -58,7 +70,7 @@ function Live() {
               Live updates paused, retrying. The wallet card still reads the chain directly.
             </p>
           )}
-          <ol className="mt-4 flex flex-col gap-3" aria-live="polite">
+          <ol className="mt-4 flex flex-col gap-2.5" aria-live="polite">
             {items.map((it) => (
               <FeedEntry key={it.id} item={it} now={now} fresh={historyIds !== null && !historyIds.has(it.id)} />
             ))}
@@ -71,11 +83,47 @@ function Live() {
   );
 }
 
+type Tab = "wallet" | "activity";
+
+/** Wallet and Activity as tabs on narrow screens (arrow keys move between them). Hidden at 1024 px and up. */
+function Tabs({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
+  const tabs: [Tab, string][] = [
+    ["wallet", "Wallet"],
+    ["activity", "Activity"],
+  ];
+  const onKey = (e: KeyboardEvent<HTMLButtonElement>) => {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    const next: Tab = tab === "wallet" ? "activity" : "wallet";
+    setTab(next);
+    document.getElementById(`tab-${next}`)?.focus();
+  };
+  return (
+    <div className="dtabs" role="tablist" aria-label="Live view">
+      {tabs.map(([id, label]) => (
+        <button
+          key={id}
+          id={`tab-${id}`}
+          type="button"
+          role="tab"
+          className="dtab"
+          aria-selected={tab === id}
+          aria-controls={`panel-${id}`}
+          tabIndex={tab === id ? 0 : -1}
+          onClick={() => setTab(id)}
+          onKeyDown={onKey}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 /** The live section's own frame: program link and chain status. Page chrome lives in the landing page. */
 function Shell({ chain, feed, children }: { chain: ChainStatus; feed: FeedMode; children: React.ReactNode }) {
   return (
     <div data-feed-mode={feed}>
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 text-sm">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-sm">
         <span className="muted flex flex-wrap items-center gap-2">
           Program
           <a className="link mono" href={explorerAddress(config.programId)} target="_blank" rel="noreferrer">
@@ -90,13 +138,14 @@ function Shell({ chain, feed, children }: { chain: ChainStatus; feed: FeedMode; 
   );
 }
 
-function WalletCard({ status, snap, now }: { status: ChainStatus; snap: ReturnType<typeof useChain>["snap"]; now: number }) {
+function WalletCard(p: { status: ChainStatus; snap: ReturnType<typeof useChain>["snap"]; now: number; active: boolean }) {
+  const { status, snap, now } = p;
   const v = snap?.vault ?? null;
   const nowSec = Math.floor(now / 1000);
   return (
-    <section aria-labelledby="wallet-h" className="card p-5 sm:p-6">
+    <section aria-labelledby="wallet-h" id="panel-wallet" role="tabpanel" data-active={p.active} className="dcard">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 id="wallet-h" className="text-lg font-semibold tracking-tight">
+        <h3 id="wallet-h" className="h3">
           Demo wallet
         </h3>
         <span className="flex items-center gap-2 text-sm">
@@ -114,7 +163,7 @@ function WalletCard({ status, snap, now }: { status: ChainStatus; snap: ReturnTy
       {snap && v && (
         <>
           <p className="mt-5 flex flex-wrap items-baseline gap-x-3">
-            <span className="num mono text-5xl font-semibold tracking-tight sm:text-6xl" data-testid="balance">
+            <span className="balance num" data-testid="balance">
               {formatAmount(snap.balance)}
             </span>
             <span className="text-xl font-medium">test USDC</span>
@@ -123,12 +172,13 @@ function WalletCard({ status, snap, now }: { status: ChainStatus; snap: ReturnTy
           <div className="mt-4">
             {v.frozen ? (
               <p className="frozen" role="status">
+                <PixelArt name="snowflake" scale={2} />
                 Frozen. No money can leave this wallet.
                 {v.pinLocked && <span className="badge-locked ml-2">Locked</span>}
               </p>
             ) : (
-              <p className="muted text-sm">
-                <span aria-hidden className="dot" /> Active
+              <p className="active-state">
+                <span aria-hidden className="live-dot" /> Active
               </p>
             )}
           </div>
@@ -139,21 +189,23 @@ function WalletCard({ status, snap, now }: { status: ChainStatus; snap: ReturnTy
             <h4 className="font-semibold">Saved recipients</h4>
             <p className="muted text-sm">New recipients wait before they can be paid</p>
             {v.recipients.length === 0 && <p className="muted mt-3 text-sm">None yet.</p>}
-            <ul className="mt-3 flex flex-col divide-y" style={{ borderColor: "var(--line)" }}>
+            <ul className="mt-3 flex flex-col divide-y divide-[var(--rule)]">
               {[...v.recipients]
                 .sort((a, b) => b.activatesAt - a.activatesAt)
                 .map((r) => {
                   const s = recipientState(r.wallet, r.activatesAt, nowSec);
                   return (
-                    <li key={r.wallet} className="flex items-center justify-between py-2" style={{ borderColor: "var(--line)" }}>
+                    <li key={r.wallet} className="flex items-center justify-between py-2.5">
                       <span className="mono">{s.short}</span>
                       {now === 0 ? (
                         <span className="muted text-sm">…</span>
                       ) : s.active ? (
-                        <span className="pill pill-ok">Active</span>
+                        <span className="pill pill-ok">
+                          <PixelArt name="check" scale={2} /> Active
+                        </span>
                       ) : (
                         <span className="pill pill-wait">
-                          Waiting <span className="num">{s.countdown}</span>
+                          <PixelArt name="hourglass" scale={2} /> Waiting <span className="num mono">{s.countdown}</span>
                         </span>
                       )}
                     </li>
@@ -174,28 +226,41 @@ function WalletCard({ status, snap, now }: { status: ChainStatus; snap: ReturnTy
 
 function Meter(p: { spent: bigint; cap: bigint; windowStart: number; nowSec: number; ready: boolean }) {
   const m = capMeter(p.spent, p.cap, p.windowStart, p.nowSec);
+  const on = p.ready ? filledSegments(m.spent, m.cap, SEGMENTS) : 0;
+  const text = `${formatAmount(m.spent)} of ${formatAmount(m.cap)} test USDC today`;
   return (
     <div className="mt-6">
       <div className="flex items-baseline justify-between gap-2">
         <h4 className="font-semibold">Daily limit</h4>
         <span className="num text-sm" data-testid="cap">
-          {p.ready ? `${formatAmount(m.spent)} of ${formatAmount(m.cap)} test USDC today` : "…"}
+          {p.ready ? text : "…"}
         </span>
       </div>
       <div
-        className="meter mt-2"
+        className="seg-meter"
         role="meter"
         aria-label="Spent today of the daily limit"
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-valuenow={Math.round(m.pct)}
+        aria-valuenow={Math.floor(m.pct)}
+        aria-valuetext={p.ready ? text : undefined}
       >
-        <div className="meter-fill" style={{ width: `${p.ready ? m.pct : 0}%` }} />
+        {Array.from({ length: SEGMENTS }, (_, i) => (
+          <span key={i} className="seg" data-on={i < on} />
+        ))}
       </div>
-      <p className="muted mt-1 text-sm">Enforced by the Solana program</p>
+      <p className="muted mt-1.5 text-sm">Enforced by the Solana program</p>
     </div>
   );
 }
+
+const TONE_ICON: Record<FeedItem["tone"], SpriteName> = {
+  sent: "check",
+  rejected: "shield",
+  pending: "hourglass",
+  frozen: "snowflake",
+  neutral: "check",
+};
 
 const TONE_LABEL: Record<FeedItem["tone"], string> = {
   sent: "Sent",
@@ -212,8 +277,14 @@ function FeedEntry({ item, now, fresh }: { item: FeedItem; now: number; fresh: b
       data-feed-id={item.id}
       data-sig={item.signature ?? ""}
     >
+      <span className="entry-ico">
+        <PixelArt name={TONE_ICON[item.tone]} scale={2} label={TONE_LABEL[item.tone]} />
+      </span>
+      <div className="min-w-0">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-        <span className="entry-kind">{TONE_LABEL[item.tone]}</span>
+        <span className="entry-kind" aria-hidden>
+          {TONE_LABEL[item.tone]}
+        </span>
         <time className="muted text-sm" dateTime={new Date(item.at).toISOString()} title={new Date(item.at).toLocaleString()}>
           {now ? relativeTime(item.at, now) : ""}
         </time>
@@ -225,6 +296,7 @@ function FeedEntry({ item, now, fresh }: { item: FeedItem; now: number; fresh: b
           {item.tone === "rejected" ? "View the failed transaction on Solana Explorer" : "View on Solana Explorer"}
         </a>
       )}
+      </div>
     </li>
   );
 }
