@@ -1,11 +1,17 @@
-# Vercel project root directory is server/. Upload only server/ and the read-only IDL.
-# Never upload keys, .env files or build artifacts.
+# Two Vercel projects deploy from this repo: `dialo` (root directory server/) and `dialo-web` (root directory web/).
+# Upload only their folders and the read-only IDL. Never upload keys, .env files or build artifacts.
 /*
 !/server
 !/idl
+!/web
 /server/node_modules
 /server/dist
 /server/test
 /server/.env
 /server/.env.*
+/web/node_modules
+/web/.next
+/web/.vercel
+/web/.env
+/web/.env.*
 **/*keypair*.json
