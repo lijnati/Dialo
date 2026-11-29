@@ -33,6 +33,10 @@ const STEPS = [
 // Each answer is drawn from docs/SECURITY.md and the milestone reports, weak spots included.
 const FAQ = [
   {
+    q: "What is Dialo?",
+    a: "A stablecoin wallet you use with a normal phone call. You say what you want, like your balance or sending money to a saved contact, and confirm with a PIN on your keypad. No app, no internet and no seed phrase. A Solana program, not our server, enforces the daily limit, the wait before a new contact can be paid, and the freeze.",
+  },
+  {
     q: "Is this real money?",
     a: "No. Dialo runs on Solana devnet with test USDC, a token we minted ourselves for the demo. It is not real USDC and has no value.",
   },
