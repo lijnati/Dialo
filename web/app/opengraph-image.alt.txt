@@ -1,0 +1,1 @@
+Dialo: a stablecoin wallet you can call. Its limits live on Solana.

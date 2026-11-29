@@ -10,7 +10,7 @@ const description =
   "Dialo is a voice wallet demo on Solana devnet: call, confirm with a keypad PIN, and move test USDC under limits a Solana program enforces.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://dialo-web-rho.vercel.app"),
+  metadataBase: new URL("https://dialo.yegetaneh.tech"),
   title: "Dialo: a wallet you can call",
   description,
   openGraph: {
