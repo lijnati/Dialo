@@ -1,9 +1,5 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="brand/dialo-lockup-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="brand/dialo-lockup-light.svg">
-    <img alt="Dialo" src="brand/dialo-lockup-light.svg" width="300">
-  </picture>
+  <img alt="Dialo: a stablecoin wallet you can call. Its limits live on Solana." src="brand/dialo-banner-3x1.png" width="100%">
 </p>
 
 <h3 align="center">A stablecoin wallet you can call.</h3>
@@ -12,14 +8,14 @@
 
 <p align="center">
   Send test USDC on Solana with an ordinary phone call and a keypad PIN.<br>
-  A Solana program, not our server, enforces the limits.
+  Its limits live on Solana: a program, not our server, enforces them.
 </p>
 
 <p align="center">
   <a href="https://dialo-web-rho.vercel.app"><img alt="Live demo" src="https://img.shields.io/badge/live%20demo-dialo--web--rho.vercel.app-6BF2C4?style=flat-square&labelColor=070A14"></a>
   <a href="https://explorer.solana.com/address/GzuuxeXZgZ1BQ8nv3JGq6YMv2Mqeav5Zr38MiCTUyHLk?cluster=devnet"><img alt="Solana devnet program" src="https://img.shields.io/badge/solana-devnet%20program-6BF2C4?style=flat-square&labelColor=070A14"></a>
   <img alt="Token: test USDC, not real" src="https://img.shields.io/badge/token-test%20USDC%20(not%20real)-9AA3B8?style=flat-square&labelColor=070A14">
-  <img alt="Tests: 46 program, 94 server, 41 web" src="https://img.shields.io/badge/tests-46%20program%20%C2%B7%2094%20server%20%C2%B7%2041%20web-6BF2C4?style=flat-square&labelColor=070A14">
+  <img alt="Tests: 46 program, 94 server, 45 web" src="https://img.shields.io/badge/tests-46%20program%20%C2%B7%2094%20server%20%C2%B7%2045%20web-6BF2C4?style=flat-square&labelColor=070A14">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-9AA3B8?style=flat-square&labelColor=070A14"></a>
   <a href="docs/SECURITY.md"><img alt="Not audited, devnet only" src="https://img.shields.io/badge/status-not%20audited%20%C2%B7%20devnet%20only-FF6B6B?style=flat-square&labelColor=070A14"></a>
 </p>
@@ -32,7 +28,7 @@
 </p>
 
 <p align="center">
-  <img alt="Dialo landing page: a wallet you can call" src="docs/img/landing-hero.png" width="900">
+  <img alt="Dialo landing page: a stablecoin wallet you can call, over a pixel-art highland scene" src="docs/img/landing-hero.png" width="900">
 </p>
 
 > [!IMPORTANT]
@@ -86,7 +82,8 @@ a freeze, against its own server.
 3. **"Send 50."** The program rejects it: over the daily limit. The failed transaction is public on the explorer.
 4. **"Add Sara."** A new contact waits (120 seconds in the demo, 24 hours by default) before it can be paid.
 
-The [live dashboard](https://dialo-web-rho.vercel.app/#live) shows each step a few seconds after it happens.
+The [live dashboard](https://dialo-web-rho.vercel.app/#live) shows each step a few seconds after it happens. The
+redesign adds a full-screen view at `/live`, for recording and for a second screen.
 
 | Send, program rejection and pending recipient (M4 build) | New recipient waiting, then payable (no reload) |
 |---|---|
@@ -112,7 +109,7 @@ The [live dashboard](https://dialo-web-rho.vercel.app/#live) shows each step a f
 | Database | HMAC of the phone number (never the number), PIN hash, saved contacts, intents, public feed | **Supabase** Postgres, RLS, Realtime |
 | Program | Holds the money in a program-owned vault and enforces cap, delay and freeze | **Solana**, Anchor 1.2.2 |
 | RPC | Dedicated devnet endpoints for server and dashboard | **Helius** |
-| Dashboard | Reads the vault from the chain and the feed from Supabase. Cannot write. | Next.js on **Vercel** |
+| Dashboard | Reads the vault from the chain and the feed from Supabase. Cannot write. Landing page in the Pixel Meadow style ([BRAND.md](docs/BRAND.md)), full-screen view at `/live` | Next.js on **Vercel** |
 
 **Identity never comes from the LLM.** Each tool's `caller_id` is filled by the phone platform: `system__caller_id` for
 inbound calls, `system__called_number` (the number Dialo dialed) for outbound calls. A lint step,
@@ -219,7 +216,7 @@ pnpm build
 cd web
 pnpm install
 pnpm typecheck && pnpm lint
-pnpm test                    # 41 passing
+pnpm test                    # 45 passing
 pnpm build                   # also scans the bundle for server secrets
 ```
 
@@ -246,10 +243,10 @@ tests/            Program tests (LiteSVM, time travel)
 idl/              Committed IDL, TypeScript types, devnet addresses
 server/           Voice tool endpoints, PIN logic, transaction builder (Hono on Vercel)
 voice/            ElevenLabs agent definitions (inbound + outbound) and system prompt
-web/              Landing page with the live dashboard (Next.js on Vercel)
+web/              Landing page with the live dashboard, and a full-screen /live view (Next.js on Vercel)
 supabase/         Database schema, RLS and Realtime
 scripts/          Enrollment, golden path, voice sync and lint, reliability, admin tools, submission audit
-brand/            Logo files (see docs/BRAND.md)
+brand/            Logo files and banners (see docs/BRAND.md)
 docs/             Threat model, voice notes, demo script, milestone reports
 ```
 
@@ -259,10 +256,10 @@ docs/             Threat model, voice notes, demo script, milestone reports
 |---|---|---|
 | Program (LiteSVM, time travel) | `anchor test` | 46 passing, including a mutation check: 3 tests fail if the cap check is removed (M1) |
 | Server (unit, service, HTTP, voice config lint) | `cd server && pnpm test` | 94 passing |
-| Web (pure functions, no-write rule, IDL decoder vs Anchor, link safety) | `cd web && pnpm test` | 41 passing, plus 3 bundle-secret checks in `pnpm build` |
+| Web (pure functions, no-write rule, IDL decoder vs Anchor, link safety, meter rounding) | `cd web && pnpm test` | 45 passing, plus 3 bundle-secret checks in `pnpm build` |
 | Deployed server, 10 full cycles x 3 runs | `npx tsx ../scripts/reliability.ts` | 8/10, 10/10, 10/10 (the 2 failures were a bug, found and fixed; [M5](docs/M5-REPORT.md)) |
 | Fresh clone (server, web, program) | see [M6](docs/M6-REPORT.md) | all pass |
-| Landing page, Lighthouse (median of 5) | see [M4b](docs/M4b-REPORT.md) | mobile: Performance 80, Accessibility 100, Best Practices 100, SEO 100. Desktop: Performance 93, the rest 100 |
+| Landing page, Lighthouse | see [M4b](docs/M4b-REPORT.md), [M4c](docs/M4c-REPORT.md) | M4b (median of 5): mobile Performance 80, desktop 93, the rest 100. The M4c redesign is **not yet re-measured** on its final hero; Accessibility, Best Practices and SEO were 98 to 100 on its earlier builds |
 
 ## Known limitations
 
@@ -297,14 +294,15 @@ docs/             Threat model, voice notes, demo script, milestone reports
 | [DEMO_CALL_SCRIPT.md](docs/DEMO_CALL_SCRIPT.md) | Exact words for the demo, adversarial and edge-case calls |
 | [DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) | The demo video script and recording plan |
 | [SUBMISSION.md](docs/SUBMISSION.md) | Hackathon submission answers and sponsor evidence |
-| [BRAND.md](docs/BRAND.md) | Logo files, colors, clear space, usage |
-| Milestone reports | [M1](docs/M1-REPORT.md) program · [M2](docs/M2-REPORT.md) server · [M3](docs/M3-REPORT.md) voice · [M4](docs/M4-REPORT.md) dashboard · [M4b](docs/M4b-REPORT.md) landing page · [M5](docs/M5-REPORT.md) reliability and identity · [M6](docs/M6-REPORT.md) submission |
+| [BRAND.md](docs/BRAND.md) | Logo files, banners, colors, type, pixel-art rules |
+| Milestone reports | [M1](docs/M1-REPORT.md) program · [M2](docs/M2-REPORT.md) server · [M3](docs/M3-REPORT.md) voice · [M4](docs/M4-REPORT.md) dashboard · [M4b](docs/M4b-REPORT.md) landing page · [M4c](docs/M4c-REPORT.md) redesign · [M5](docs/M5-REPORT.md) reliability and identity · [M6](docs/M6-REPORT.md) submission |
 
 ## Built during the hackathon
 
 Built for the Dev3pack Global Hackathon. Everything in this repository was written during the event: the first commit
-is 27 Nov 2026 16:21 EAT, and every commit is dated 27 or 28 Nov 2026 (`git log`). Starting points that were not ours:
-the Anchor 1.2.2 workspace template and the `create-next-app` scaffold for `web/`.
+is 27 Nov 2026 16:21 EAT, and every commit is dated 27 to 29 Nov 2026 (`git log`). Starting points that were not ours:
+the Anchor 1.2.2 workspace template, the `create-next-app` scaffold for `web/`, and the Pixel Meadow design language and
+scene generator from the `pixel-meadow-ui` skill (ported to TypeScript, with our own telephone sprite and icons).
 
 Built solo by lijnati.
 
