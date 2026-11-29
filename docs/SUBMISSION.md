@@ -9,7 +9,7 @@ Links below use `https://github.com/lijnati/Dialo/blob/main/...`. The repository
 
 - **Project name:** Dialo
 - **Tagline (under 60 characters):** A stablecoin wallet you can call from any phone. (48 characters)
-- **Demo video:** [VIDEO_URL]
+- **Demo video:** https://youtu.be/fvQaSvxsBVE
 - **Live dashboard:** https://dialo-web-rho.vercel.app
 - **Repository:** https://github.com/lijnati/Dialo
 - **Solana program (devnet):** `GzuuxeXZgZ1BQ8nv3JGq6YMv2Mqeav5Zr38MiCTUyHLk`

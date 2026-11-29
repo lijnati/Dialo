@@ -4,7 +4,7 @@
 
 <h3 align="center">A stablecoin wallet you can call.</h3>
 
-<p align="center">Demo video: [VIDEO_URL]</p>
+<p align="center"><b>Demo video:</b> <a href="https://youtu.be/fvQaSvxsBVE">youtu.be/fvQaSvxsBVE</a></p>
 
 <p align="center">
   Send test USDC on Solana with an ordinary phone call and a keypad PIN.<br>
