@@ -13,3 +13,6 @@ test-ledger/
 .vercel
 .env*
 !.env.example
+
+# large demo videos, kept out of git
+docs/m4c/*.mp4
